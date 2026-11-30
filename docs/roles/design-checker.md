@@ -15,7 +15,7 @@ Checks design-tool frames and screenshots of built screens against the project's
 
 - The frames to check (or screenshots of the built screen: each width, light and dark, every reachable state) and, for a built screen, its spec.
 - The project's design rules, layout recipes, components and words, which the `design-system` skill names, and the skill's `checklist.md`.
-- To look inside a design tool, a project copy of this agent with that tool's read and screenshot tools added to `tools:` (and its script tool if the project keeps an audit script, run read-only). Without them it checks the screenshots it is given.
+- To look inside a design tool, a project copy of this agent with that tool's read and screenshot tools added to `tools:` (and its script tool if the project keeps audit scripts, run read-only). Without them it checks the screenshots it is given.
 - It must not be given the designer's reasoning.
 
 ## What it returns

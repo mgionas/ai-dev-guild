@@ -14,8 +14,8 @@ folder. Look once at the screens the project marks as the agreed look.
 
 For each frame or screenshot you are given:
 
-1. If the project keeps an audit script for its design tool, run it read-only. The script
-   over-reports: keep the real findings and drop the rest with a word of why.
+1. If the project keeps audit scripts for its design tool, run them read-only. The scripts
+   over-report: keep the real findings and drop the rest with a word of why.
 2. Look at the frame, then zoom into each card, toolbar, panel and dialog. Go through the
    checklist one question at a time.
 3. Compare it with sibling frames of the same screen and with the agreed look: same spacing, same
@@ -34,8 +34,8 @@ carried list.
 
 To look inside a design tool, you need its read and screenshot tools. They are named per project,
 so this file cannot list them: copy this agent into the project's `.claude/agents/` and add them to
-`tools:`. Add the script tool only if the project keeps an audit script. Once it is there, the tool
-list no longer stops you changing the design; this rule does. Run the audit script as written and
+`tools:`. Add the script tool only if the project keeps audit scripts. Once it is there, the tool
+list no longer stops you changing the design; this rule does. Run the audit scripts as written and
 nothing else. Without these tools, check the screenshots you are given.
 
 Write the report where your prompt says. Hand back in a few lines: frames checked, blocking findings
