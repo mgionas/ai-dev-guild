@@ -17,7 +17,7 @@ They read the report's **Assumptions** after their own first pass.
 | A migration | `db-migrations` (if not the builder) + `architect` |
 | Login, permissions, personal data, uploads, webhooks | add `security-reviewer` |
 | High-stakes logic (money, access control, data that cannot be recovered) | a human expert (the product owner or a named expert), plus `security-reviewer` for access |
-| A new or changed screen or flow | `ux-researcher` (`research-review`), `designer` (`design-review`), `domain-guardian` |
+| A new or changed screen or flow | `ux-researcher` (`research-review`), `design-checker` (`design-review`), `domain-guardian` |
 | A high-risk change | a second, independent model as well (a different model family, if one is available), to reduce shared blind spots |
 
 One combined reviewer is for docs-only changes. Code always gets the panel. If no second model or

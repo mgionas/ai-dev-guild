@@ -9,6 +9,10 @@ heading where it changed.
 
 ## Unreleased
 
+## 0.26.0 (2026-11-30)
+
+- A design loop for work in a design tool such as Sketch or Figma, mirroring the build loop. The `designer` now draws and writes specs only and never calls its own work ready; two new roles join it: `design-checker` (opus) checks design-tool frames and built-screen screenshots and reports only, "Ready" with zero blocking findings, and `copywriter` (sonnet) writes the words on screens from the glossary and never changes layout. New skill `design-system`: the method (in `SKILL.md`), the project files that hold a project's own rules and taste, the checker's `checklist.md`, and `tools.md` with Sketch's traps (Figma notes later). New skill `design-loop`: designer, copywriter, design-checker, one fix round by a fresh designer, one confirm re-check, then the owner. `design-review` and `review-panel` now hand screens to the `design-checker`, the checklist adds entry points, and the screenshot rule is now titled "Nobody sees a screen before the design-checker has seen its screenshots". `docs/mistakes.md`: five new entries, "A designer reviewed its own frames" and a new "In the designs" group. Projects with their own copy of `designer` are unaffected until they update it. 23 roles, 23 skills. Guards unchanged (0.3.2). (field-tested)
+
 ## 0.25.4 (2026-11-23)
 
 - For the plugin directory's policy review: `local-environment` no longer shows `curl` commands. After a proxy reload or move, the checks open each host in a browser, and the move compares the root in the browser's certificate details with `old-root.crt` by fingerprint. The manifest keeps `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and `icon`: they are listing fields the directory reads, and the pinned validator passes them. Guards unchanged (0.3.2). (new)

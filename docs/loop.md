@@ -52,9 +52,10 @@ flowchart TD
 
 - **Bigger decisions** with real trade-offs go to the [board](../plugin/skills/board/SKILL.md) before they
   become tasks: independent advisors, the owner asked at four checkpoints, dissent kept visible.
-- **Screens** get a [screenshot review](../plugin/skills/design-review/SKILL.md) by the designer before the
+- **Screens** get a [screenshot review](../plugin/skills/design-review/SKILL.md) by the design-checker before the
   owner sees them, and a [research review](../plugin/skills/research-review/SKILL.md) of the spec before
-  they are built.
+  they are built. Frames drawn in a design tool go through the
+  [design loop](../plugin/skills/design-loop/SKILL.md) first: designer, copywriter, design-checker.
 - **CI's machine** is written down once ([where CI runs](where-ci-runs.md)); briefs that touch CI,
   build config or test timeouts link it, and the local check imitates its limits.
 - **Guard hooks** refuse edits to protected files, pattern kills and skipped git hooks while the loop

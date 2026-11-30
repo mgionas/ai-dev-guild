@@ -5,7 +5,7 @@ description: "EXAMPLE (web front end with a component library and translation fi
 
 > Example skill. Replace the paths, the component library and the routing with your project's.
 
-Reviewed by `ux-researcher` (`research-review`), `designer` (`design-review`), `domain-guardian`
+Reviewed by `ux-researcher` (`research-review`), `design-checker` (`design-review`), `domain-guardian`
 and `qa-tester`; by `security-reviewer` too if it signs people in or shows personal data.
 
 1. **No spec, no screen.** If the spec marks something as still open, do not decide it yourself: build

@@ -8,8 +8,8 @@
 <p align="center">
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-2ea44f"></a>
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757">
-  <img alt="21 roles" src="https://img.shields.io/badge/roles-21-9a6700">
-  <img alt="21 skills" src="https://img.shields.io/badge/skills-21-9a6700">
+  <img alt="23 roles" src="https://img.shields.io/badge/roles-23-9a6700">
+  <img alt="23 skills" src="https://img.shields.io/badge/skills-23-9a6700">
 </p>
 
 <p align="center">
@@ -147,7 +147,7 @@ Optional guard hooks (Node.js 22.5+): `/plugin install ai-dev-guild-guards@ai-de
 ### ⚙️ Skills
 
 `stack-advice` · `roadmap` · `analysis-page` · `flow-stats` · `project-map` · `token-review` · `run-task` · `write-brief` · `review-panel` · `fix-round` · `decision-batch` · `board` ·
-`design-review` · `research-review` · `empathy-map` · `plain-report` · `local-ci` · `local-environment` · `system-map` · `progress-boards` · `setup`
+`design-loop` · `design-system` · `design-review` · `research-review` · `empathy-map` · `plain-report` · `local-ci` · `local-environment` · `system-map` · `progress-boards` · `setup`
 
 ### 📚 In detail
 
@@ -159,8 +159,8 @@ Optional guard hooks (Node.js 22.5+): `/plugin install ai-dev-guild-guards@ai-de
 | [builder](docs/roles/builder.md)             | [architect](docs/roles/architect.md)                 | [product-manager](docs/roles/board-product-manager.md)           |
 | [fixer](docs/roles/fixer.md)                 | [security-reviewer](docs/roles/security-reviewer.md) | [tech-lead](docs/roles/board-tech-lead.md)                       |
 | [db-migrations](docs/roles/db-migrations.md) | [domain-guardian](docs/roles/domain-guardian.md)     | [finance-expert](docs/roles/board-finance-expert.md)             |
-|                                              | [qa-tester](docs/roles/qa-tester.md)                 | [legal-advisor](docs/roles/board-legal-advisor.md)               |
-|                                              | [designer](docs/roles/designer.md)                   | [user-advocate](docs/roles/board-user-advocate.md)               |
+| [designer](docs/roles/designer.md)           | [qa-tester](docs/roles/qa-tester.md)                 | [legal-advisor](docs/roles/board-legal-advisor.md)               |
+| [copywriter](docs/roles/copywriter.md)       | [design-checker](docs/roles/design-checker.md)       | [user-advocate](docs/roles/board-user-advocate.md)               |
 |                                              | [ux-researcher](docs/roles/ux-researcher.md)         | [operations-expert](docs/roles/board-operations-expert.md)       |
 |                                              | [docs-keeper](docs/roles/docs-keeper.md)             | [business-development](docs/roles/board-business-development.md) |
 |                                              |                                                      | [domain-expert](docs/roles/board-domain-expert.md)               |
@@ -191,6 +191,8 @@ high-stakes logic, the stack advisor, the board's chair, finance and legal seats
 | [`fix-round`](plugin/skills/fix-round/SKILL.md)             | fix findings with a fresh agent, then confirm once        |
 | [`decision-batch`](plugin/skills/decision-batch/SKILL.md)   | ask every open question at once, with recommendations     |
 | [`board`](plugin/skills/board/SKILL.md)                     | put a decision with real trade-offs to the board          |
+| [`design-loop`](plugin/skills/design-loop/SKILL.md)             | run a page through designer, copywriter and design-checker before the owner                                                |
+| [`design-system`](plugin/skills/design-system/SKILL.md)         | design in a design tool: stacks, components, every state, a way into every screen                                          |
 | [`design-review`](plugin/skills/design-review/SKILL.md)     | review a built screen from screenshots first              |
 | [`research-review`](plugin/skills/research-review/SKILL.md) | check a flow against personas, heuristics and WCAG 2.2 AA |
 | [`empathy-map`](plugin/skills/empathy-map/SKILL.md) | use your own product on one customer task; map the friction and test one fix |
