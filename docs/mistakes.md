@@ -35,7 +35,14 @@ with an example is far less likely to come back.
 [History where the reason should be](#history-where-the-reason-should-be) ·
 [A deferred part of a copied pattern](#a-deferred-part-of-a-copied-pattern) ·
 [Internal references in public API text](#internal-references-in-public-api-text) ·
-[A merge step that carried on](#a-merge-step-that-carried-on)
+[A merge step that carried on](#a-merge-step-that-carried-on) ·
+[A designer reviewed its own frames](#a-designer-reviewed-its-own-frames)
+
+**In the designs:**
+[Padding placed by hand instead of a stack layout](#padding-placed-by-hand-instead-of-a-stack-layout) ·
+[Typed glyphs instead of icon components](#typed-glyphs-instead-of-icon-components) ·
+[An empty state under real rows](#an-empty-state-under-real-rows) ·
+[A feature with no way in](#a-feature-with-no-way-in)
 
 ---
 
@@ -437,3 +444,80 @@ fi
 
 The same goes for any step whose failure leaves the tree in a state the next steps were not
 written for ([`local-ci`](../plugin/skills/local-ci/SKILL.md)).
+
+## A designer reviewed its own frames
+
+```text
+designer: drew six frames, looked at each screenshot → "all ready"
+owner:    toolbar controls off one line, uneven padding, an empty state under real rows
+```
+
+The designer saw what they meant to draw. Every problem the owner found was on the screenshots the
+designer had just looked at, so the owner became the first real reviewer, as with a builder who
+reviews their own code.
+
+**Fix:** split the role. The `designer` draws and never calls its work ready; a separate
+`design-checker` checks the frames against written rules and a checklist, and only frames it calls
+ready reach the owner (the [`design-loop`](../plugin/skills/design-loop/SKILL.md) skill).
+
+## Padding placed by hand instead of a stack layout
+
+```text
+Card            group, no layout
+  Title         x 16, y 16
+  Row 1         x 16, y 48
+  Row 2         x 16, y 88    ← Row 1's text wraps to two lines and runs into Row 2
+```
+
+Each child sat where it was dragged. It looked right with short text. A longer name, a hidden part
+or a second line of text broke it, and every sibling frame needed the same fix by hand. Spacing also
+drifted: 16 here, 14 there.
+
+**Fix:** every container is a stack (auto layout) with padding and gaps from the spacing scale, so
+it sizes to its content. Never place a child of a stack by hand; change the stack's padding, gap or
+alignment instead ([`design-system`](../plugin/skills/design-system/SKILL.md)).
+
+## Typed glyphs instead of icon components
+
+```text
+Row             text "Open ›"
+Button          text "✓ Done"
+Stepper         text "–"  and  "+"
+```
+
+A character typed into a text layer takes the text's font, size and baseline. It sits a little off
+centre, changes weight between fonts, and cannot be swapped or recoloured with the icons around it.
+
+**Fix:** use icon components from the project's icon set for chevrons, checks, plus, minus and
+close, sized and coloured like the label beside them. The checker treats a typed glyph as a
+blocking finding.
+
+## An empty state under real rows
+
+```text
+Members card
+  Row     Member 1
+  Row     Member 2
+  Empty   "No members yet."  [Add a member]
+```
+
+The empty state was drawn once and kept when rows were added. The card now says it is empty while
+showing two rows, and repeats the page's main button a second time.
+
+**Fix:** an empty state only for a truly empty list. A list with a few rows gets the rows and, at
+most, one quiet hint line. Draw empty, few and many as separate states.
+
+## A feature with no way in
+
+```text
+Frames drawn:   "Settings, edit a role"   "Settings, role removed"
+Opened from:    (nothing drawn)
+```
+
+The new frames looked finished, but no button, link or menu item on any drawn screen opened them.
+The owner asked how a person gets there, and the builder would have had to invent the entry.
+
+**Fix:** every new screen, dialog or state has a drawn way in, and every button, link, "See all",
+menu item and "+ Create" has a drawn destination. A picker that can be empty offers "+ Create" in
+place. The handover lists each frame with "opened from: …", and the checker refuses a frame
+without one.
