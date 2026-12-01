@@ -9,6 +9,10 @@ heading where it changed.
 
 ## Unreleased
 
+## 0.27.0 (2026-12-02)
+
+- A guard for test workers left running after an agent stops. When an agent's run is cut short (a Bash timeout, a stopped agent), test-runner workers can lose their parent and keep a core busy for hours; eleven Vitest workers ran at full CPU for about ten hours in one project. The guards plugin's new `orphan-check` hook runs on `Stop` and `SubagentStop`, finds Node processes whose parent is gone (pid 1, or `systemd --user` on a Linux desktop) and whose command line or working folder is inside the project, and refuses the stop once with their pids, so the agent stops each by number. A subagent in a worktree answers only for that worktree. It stops nothing itself, and says nothing where `ps` is missing. The house rules in `run-task`, `write-brief`, its brief template and the `builder` and `fixer` agents add: before you hand back, check every process you started has stopped. `docs/mistakes.md`: a new entry, "Test workers left running after an agent stops". Guards 0.4.0. (field-tested)
+
 ## 0.26.1 (2026-11-30)
 
 - `design-system/tools.md`: Sketch scripts find the document by id, never with `getSelectedDocument()`, because the file in front changed in the middle of a run and a script could read or change another project's file. A missing document stops the script like a missing frame, and a new trap says how to get the id. A second new trap: we found no way to reorder pages from a script, so the owner sets the page order by hand; and layers are compared by `.id`, never by reference, since two accesses to one layer are never `===`. Two audits, written in general form from scripts proven on real frames, replace the untested one: a structure audit and a geometry audit for toolbars and tab bars, both read-only, each with a config block for the project's own values. Guards unchanged (0.3.2). (new)

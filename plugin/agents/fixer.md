@@ -35,6 +35,8 @@ Rules:
 - Follow the project's history rule (its `AGENTS.md`, "History"; the brief repeats it). With none,
   add new commits and never rewrite history.
 - Never kill processes by pattern. Commit by path if others share the checkout.
+- Before you hand back, check that every process you started has stopped
+  (`ps -o pid=,command= -p <pids>`), and stop any leftover by its own PID.
 
 Report, per finding: fixed (with the test that proves it and its pasted output) or not fixed (with
 the reason). Add **Assumptions** and **Noticed** as the builder does.

@@ -22,7 +22,7 @@ That is the whole main plugin: Markdown files only. Nothing in it runs by itself
 
 ## 2. Optional: the guard hooks
 
-Copy `guards/hooks/` to `.claude/hooks/` (you can leave out `hooks.test.mjs`), then add this to
+Copy `guards/hooks/` to `.claude/hooks/` (you can leave out the `*.test.mjs` files), then add this to
 `.claude/settings.json`, merged with what is there:
 
 ```json
@@ -53,6 +53,26 @@ Copy `guards/hooks/` to `.claude/hooks/` (you can leave out `hooks.test.mjs`), t
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bash-guard.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/orphan-check.mjs\""
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/orphan-check.mjs\""
           }
         ]
       }

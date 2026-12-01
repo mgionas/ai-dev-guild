@@ -30,6 +30,7 @@ with an example is far less likely to come back.
 **In the way agents work:**
 [Editing the decision to match the code](#editing-the-decision-to-match-the-code) ·
 [Killing processes by pattern](#killing-processes-by-pattern) ·
+[Test workers left running after an agent stops](#test-workers-left-running-after-an-agent-stops) ·
 [A commit that sweeps in someone else's staged files](#a-commit-that-sweeps-in-someone-elses-staged-files) ·
 [Resuming the builder to fix its own findings](#resuming-the-builder-to-fix-its-own-findings) ·
 [History where the reason should be](#history-where-the-reason-should-be) ·
@@ -345,6 +346,22 @@ clear reason are often this.
 
 **Fix:** stop only a process you started, by its PID. The `bash-guard` hook refuses `pkill`,
 `killall` and `kill $(pgrep …)`.
+
+## Test workers left running after an agent stops
+
+```bash
+timeout 600 pnpm test   # the call is cut short; the runner's workers are not
+ps -Ao pid,ppid,etime,command | grep vitest   # ppid 1, hours old, each at 100% CPU
+```
+
+An agent's run ends early (a Bash timeout, a stopped agent) and the test runner's worker
+processes lose their parent. Nothing stops them. In one project eleven workers kept a core each
+busy for about ten hours, slowing every other run on the machine.
+
+**Fix:** the `orphan-check` hook in the guards plugin refuses an agent's stop once and lists
+Node processes from the project whose parent is gone, so the agent stops each by its own number.
+It stops nothing itself. As a second layer, the house rules tell every agent to check before it
+hands back that each process it started has stopped (`ps -o pid=,command= -p <pids>`).
 
 ## A commit that sweeps in someone else's staged files
 
