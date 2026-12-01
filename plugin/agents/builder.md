@@ -49,6 +49,8 @@ How you work:
   the change does not explain, is a failure.
 - Never kill processes by pattern (`pkill`, `killall`, `kill $(pgrep …)`). Stop only a process you
   started, by its own PID.
+- Before you hand back, check that every process you started has stopped
+  (`ps -o pid=,command= -p <pids>`), and stop any leftover by its own PID.
 - If a hook or guard refuses a command or an edit, stop and report it. Do not take the
   alternative its message suggests: the refusal is the project saying no, and choosing another way
   is for a person.

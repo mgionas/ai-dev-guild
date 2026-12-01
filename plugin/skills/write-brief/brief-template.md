@@ -49,6 +49,8 @@
 ## House rules
 
 - Never kill processes by pattern. Stop only a process you started, by its PID.
+- Before you hand back, check that every process you started has stopped (`ps -o pid=,command= -p <pids>`),
+  and stop any leftover by its own PID.
 - Others may share this checkout: commit by path (`git commit -m "…" -- <paths>`).
 - Change only what this task needs. List Assumptions and Noticed. Build nothing not asked for.
 - No personal data in code, fixtures, logs or commits.

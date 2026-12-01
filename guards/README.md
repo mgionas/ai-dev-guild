@@ -20,6 +20,7 @@ stop the things agents keep doing by accident.
 |               | asks: `lefthook uninstall`, `pre-commit uninstall`, and `perl -pi` or `ruby -pi` on a hook file, as for `sed -i`                                |
 |               | asks: `git commit` or `git push` with pre-commit's `SKIP=` set; a variable set to a secret file name and then expanded, also by a nested shell (`F=.env; cat $F`, `F=.env bash -c 'cat $F'`) |
 | `guard-reads` | the Read and Grep tools opening a secret file (`.env`, `.env.*` in any folder; not `.env.example`, `.env.sample`, `.env.template`)              |
+| `orphan-check` | an agent's stop, once, while a Node process in your project has lost its parent; it lists them so the agent stops each by number (`kill <pids>`, which `bash-guard` asks about) |
 | `after-edit`  | nothing by itself: if your project has an executable `.claude/after-edit`, it runs it on each edited file and sends any failure back to Claude  |
 
 ## Install
@@ -36,9 +37,13 @@ names the version needed, since they cannot check anything there.
 
 - **Runs:** `node` on the hook scripts in `hooks/`, before and after Claude edits a file or runs
   a shell command, and before it reads or searches a file. `after-edit` also runs your own
-  `.claude/after-edit`, if you created one.
+  `.claude/after-edit`, if you created one. When an agent stops, `orphan-check` runs `ps` to list
+  processes, and for a Node process whose command line shows no path it asks `lsof` (or reads
+  `/proc`) for its working folder; it stops none of them.
 - **Reads:** the tool call Claude is about to make, and your project's `.claude/protected-paths`.
-  It reads the `CLAUDE_PROJECT_DIR` setting to find your project.
+  It reads the `CLAUDE_PROJECT_DIR` setting to find your project. `orphan-check` reads the command
+  lines of every process on the machine and sends up to 160 characters of each match to Claude, so
+  a leftover started with a secret in its arguments would show it.
 - **Sends and fetches:** nothing. No network access.
 
 The hooks read commands as text (comments are ignored, and so are heredoc bodies except for the
@@ -72,5 +77,12 @@ your settings are the layer for them.
   naming `core.hooksPath` are refused as written, but not when the name is built from a variable or the
   variable is set with `declare -x`. A `git` alias that adds `--no-verify`, and an included config file
   (`git config include.path …`) that sets `core.hooksPath`, are not seen.
+- **A leftover process outside its reach.** `orphan-check` sees only Node processes (`node`, not
+  `nodejs`, `node22` or a path with a space) whose command line or working folder is inside the
+  project, and only where `ps` runs (not Windows; in a sandbox without `ps` it says nothing). A worker
+  that renamed itself, such as Vitest 2 and 3's `node (vitest 1)`, is found by its working folder, which
+  needs `/proc` or `lsof`; without them it is missed. It treats a process as orphaned when its parent is
+  pid 1 or `systemd --user`; another subreaper is not recognised. A process left on purpose (a service
+  from a launch agent) is listed at every stop, once each time.
 
 Run the tests with `node --test 'hooks/*.test.mjs'` from this folder. Licence: MIT.

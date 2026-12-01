@@ -95,6 +95,8 @@ State the reason when you override a role's default.
 Put these in every brief, because they were each learned the hard way:
 
 - Never kill processes by pattern (`pkill -f`, `killall`). Stop only your own PID.
+- Before you hand back, check that every process you started has stopped (`ps -o pid=,command= -p <pids>`),
+  and stop any leftover by its own PID.
 - In a shared checkout, commit by path: `git commit -m "…" -- <paths>`.
 - Change only what the task needs; list Assumptions and Noticed; build nothing unasked.
 - Split a task likely to need more than about 110 turns (about 250K tokens of context). An agent

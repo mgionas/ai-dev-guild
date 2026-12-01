@@ -1,5 +1,5 @@
 {
-  "description": "ai-dev-guild guard hooks: refuse edits to protected paths, pattern kills, skipped git hooks and reads or sends of secret files, ask before a kill by process number, and run the project's own after-edit command if it has one.",
+  "description": "ai-dev-guild guard hooks: refuse edits to protected paths, pattern kills, skipped git hooks and reads or sends of secret files, ask before a kill by process number, run the project's own after-edit command if it has one, and list Node processes an agent leaves running when it stops.",
   "hooks": {
     "PreToolUse": [
       {
@@ -38,6 +38,34 @@
               "${CLAUDE_PLUGIN_ROOT}/hooks/bash-guard.mjs"
             ],
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/orphan-check.mjs"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/orphan-check.mjs"
+            ],
+            "timeout": 15
           }
         ]
       }
