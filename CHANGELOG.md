@@ -9,6 +9,10 @@ heading where it changed.
 
 ## Unreleased
 
+## 0.27.1 (2026-12-02)
+
+- The controller decides on leftover processes itself. In use, the `orphan-check` hook's message ("tell the person") led a controller to ask the owner what to do with dev and screenshot servers its agents had left. `run-task` now has a "Leftover processes" section and a checklist line: after every hand-back, every agent the owner stops and every heavy run, the controller lists parentless processes from the project and its worktrees, stops those it or its agents started that no live agent still uses, leaves what it did not start, and tells the owner in one line afterwards. It never asks and never defers to another agent. The hook's message now puts that decision before its `kill` line, fits a subagent too ("in your hand-back"), and stays a backstop. The guards still ask before a `kill` by number, so the controller stops all leftovers in one `kill`. Guards 0.4.1. (field-tested)
+
 ## 0.27.0 (2026-12-02)
 
 - A guard for test workers left running after an agent stops. When an agent's run is cut short (a Bash timeout, a stopped agent), test-runner workers can lose their parent and keep a core busy for hours; eleven Vitest workers ran at full CPU for about ten hours in one project. The guards plugin's new `orphan-check` hook runs on `Stop` and `SubagentStop`, finds Node processes whose parent is gone (pid 1, or `systemd --user` on a Linux desktop) and whose command line or working folder is inside the project, and refuses the stop once with their pids, so the agent stops each by number. A subagent in a worktree answers only for that worktree. It stops nothing itself, and says nothing where `ps` is missing. The house rules in `run-task`, `write-brief`, its brief template and the `builder` and `fixer` agents add: before you hand back, check every process you started has stopped. `docs/mistakes.md`: a new entry, "Test workers left running after an agent stops". Guards 0.4.0. (field-tested)

@@ -361,7 +361,10 @@ busy for about ten hours, slowing every other run on the machine.
 **Fix:** the `orphan-check` hook in the guards plugin refuses an agent's stop once and lists
 Node processes from the project whose parent is gone, so the agent stops each by its own number.
 It stops nothing itself. As a second layer, the house rules tell every agent to check before it
-hands back that each process it started has stopped (`ps -o pid=,command= -p <pids>`).
+hands back that each process it started has stopped (`ps -o pid=,command= -p <pids>`). The
+controller runs the same check after every hand-back, stopped agent and heavy run, and decides
+itself, without asking the owner
+(`run-task`, "Leftover processes").
 
 ## A commit that sweeps in someone else's staged files
 
