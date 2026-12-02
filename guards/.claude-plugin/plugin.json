@@ -1,7 +1,7 @@
 {
   "name": "ai-dev-guild-guards",
   "displayName": "ai-dev-guild guards",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Optional guard hooks for the ai-dev-guild loop: refuse edits to protected files, pattern kills (pkill, killall), skipped git hooks and reads or sends of secret files, ask before a kill by process number, run your project's own after-edit check, and list Node processes an agent leaves running when it stops.",
   "author": {
     "name": "mgionas",

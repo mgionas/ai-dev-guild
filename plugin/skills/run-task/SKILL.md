@@ -64,6 +64,7 @@ Paste this into your plan and tick each line as you do it, not from memory:
 - [ ] Brief (`write-brief`), with the choices already made
 - [ ] Build (one fresh builder)
 - [ ] Read **Assumptions** first, then the rest of the report
+- [ ] Leftover processes checked and decided after each hand-back, stopped agent and heavy run (below)
 - [ ] Choose the panel (`review-panel`); one combined reviewer only for docs-only changes, code
       always gets the panel (no second model or no human available: go ahead, say so in the merge report)
 - [ ] Reviewers get the diff, brief and rules, never the builder's reasoning or report first
@@ -72,6 +73,24 @@ Paste this into your plan and tick each line as you do it, not from memory:
 - [ ] Local check (`local-ci`) on the final head
 - [ ] Merge (pull request, or local merge with no remote)
 - [ ] The pages listed under `## Pages` updated in the same turn
+
+## Leftover processes
+
+You find leftovers and decide on them yourself. Never ask the owner, and never send them back to the
+agent that started them.
+
+- **When:** after every hand-back, after every agent the owner stops, and after every heavy run you start.
+- **Find:** `ps -Ao pid,ppid,etime,command`. A leftover has lost its parent (pid 1, or `systemd --user`
+  on Linux) and runs from the project or one of its worktrees. A worker that shows no path
+  (`node (vitest 1)`) is placed by its working folder: `lsof -a -d cwd -p <pid>`, or `/proc/<pid>/cwd`.
+- **Decide at once:** stop a leftover and its children by their own numbers when you or one of your
+  agents started it and no live agent of yours still uses it. Its children are the rows whose `ppid` is
+  its pid, and theirs in turn; stop them in the same `kill`, since a parent stopped first hands them to
+  pid 1. Leave what you did not start; if you cannot tell, leave it.
+- **Report:** one line to the owner afterwards: what you stopped, and what you left and why.
+
+The guards' `orphan-check` hook is a backstop, not this check. The guards ask before every `kill` by
+number, so the owner still sees a prompt: stop all leftovers in one `kill` that lists every number.
 
 ## Dispatching agents
 

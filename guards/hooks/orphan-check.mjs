@@ -148,16 +148,21 @@ export function workingFolders(pids) {
   return folders;
 }
 
-/** The text sent to the agent: what was found and how to stop it, never by pattern. */
+/**
+ * The text sent to the agent: what was found, who decides, and how to stop it, never by pattern. The
+ * decision comes before the `kill` line, because a ready-to-paste command is otherwise taken as the instruction.
+ */
 export function messageFor(scope, orphans) {
   // The commands come before the list: Claude Code cuts a long system message at the end.
   const list = orphans.map((p) => `  ${p.pid} (running ${p.elapsed}) ${p.command.slice(0, 160)}`).join('\n');
   return (
     `Node processes from ${scope} have lost their parent, so nothing will stop them.\n` +
-    `Stop them by number before you stop: kill ${orphans.map((p) => p.pid).join(' ')}\n` +
+    'Decide yourself; do not ask the person. Stop only those you or your agents started that no live ' +
+    'agent still uses; leave what you did not start or cannot place.\n' +
+    `To stop them, keep only those numbers in: kill ${orphans.map((p) => p.pid).join(' ')}\n` +
     `Then check they are gone: ps -o pid= -p ${orphans.map((p) => p.pid).join(',')}\n` +
-    'Never stop processes by pattern. If one was left running on purpose (a server you detached ' +
-    `deliberately), tell the person and stop again.\nLeft over:\n${list}`
+    'Never stop processes by pattern. Say in one line (to the person, or in your hand-back) what you ' +
+    `stopped or left, and stop again.\nLeft over:\n${list}`
   );
 }
 

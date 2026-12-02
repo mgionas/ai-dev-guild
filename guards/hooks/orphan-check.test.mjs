@@ -101,7 +101,7 @@ test('a leftover refuses the stop once, lists its pid and the safe way to stop i
     assert.equal(refused.status, 2, refused.stderr);
     assert.match(refused.stderr, new RegExp(`kill ${leftover}`));
     assert.match(refused.stderr, /ps -o pid= -p/);
-    assert.match(refused.stderr, /on purpose/);
+    assert.match(refused.stderr, /do not ask the person/);
 
     const again = runHook({ hook_event_name: 'Stop', cwd: dir, stop_hook_active: true });
     assert.equal(again.status, 0, again.stderr);
@@ -159,10 +159,12 @@ test('only a process whose base name is node counts as Node', () => {
   }
 });
 
-test('the message puts the kill line first and says never to stop by pattern', () => {
+test('the message puts the decision, then the kill line, before the list and says never to stop by pattern', () => {
   const message = messageFor(ROOT, findOrphans(ps, ROOT));
   assert.match(message, /Never stop processes by pattern/);
+  assert.match(message, /Decide yourself; do not ask the person/);
   assert.ok(message.indexOf('kill 101') < message.indexOf('Left over:'));
+  assert.ok(message.indexOf('Decide yourself') < message.indexOf('kill 101'));
   assert.ok(message.indexOf('ps -o pid= -p') < message.indexOf('Left over:'));
 });
 
