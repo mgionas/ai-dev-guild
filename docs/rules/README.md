@@ -13,7 +13,7 @@ One rule per file, each with its reason, so you can adopt, change or drop one on
 | [Ask, don't invent](ask-dont-invent.md) | Use only the project's agreed terms. |
 | [The owner's documents are not yours to edit](owner-documents.md) | The product owner owns the specs, the decision log and the board records. |
 | [Check the installed version](check-installed-version.md) | Before using a library's API, read the installed version and its current documentation. |
-| [Use a library before writing one](library-before-writing-one.md) | When a well-known, actively maintained open-source package already does the job (dates, phone numbers, cryptography, basic UI parts), depend on it at an exact version. |
+| [Use the framework or a library before writing one](library-before-writing-one.md) | Before writing your own version of something, check whether the framework you use or a well-known, actively maintained open-source package already does it. |
 | [Ask the owner in batches, with recommendations](decision-batches.md) | Collect every open question into one file, with a recommendation and a reason for each, and ask once: "Accept all" or "I'll change some". |
 | [Offer safe shortcuts; never take one alone](offer-safe-shortcuts.md) | When a step clearly costs more than it protects, propose skipping it with what it saves, what it risks and a recommendation; the human decides. |
 | [Re-checks confirm; they do not reopen](confirm-only-rechecks.md) | After a fix round, one combined re-check confirms each fix. |

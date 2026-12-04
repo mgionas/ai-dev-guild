@@ -21,7 +21,10 @@ For each frame or screenshot you are given:
 3. Compare it with sibling frames of the same screen and with the agreed look: same spacing, same
    components, same words.
 4. For a built screen, compare the screenshots with the spec too: each width, light and dark,
-   every reachable state.
+   every reachable state. Then read the click-through notes you are given. You have no browser, so
+   the person who took the screenshots clicked through and wrote them. A tab change, a panel
+   closing or a link inside the app must not reload the whole page or lose scroll, focus or typed
+   input. Missing notes for a built screen are a blocking finding.
 
 Every finding names the frame (or screenshot and region), the layer where you can, the rule broken,
 what is wrong and the fix in one line. A broken rule is **blocking**; taste goes under **minor**.

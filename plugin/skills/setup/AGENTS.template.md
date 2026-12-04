@@ -24,8 +24,10 @@
    now; history goes in the plan or a history file.
 8. **Organise by feature, for the next reader.** Tests live beside their code; no catch-all
    folders. The test is whether a newcomer can find things, not a file count.
-9. **Prefer a well-kept open-source library to new code.** Permissive licences only (MIT,
-   Apache-2.0, BSD, ISC). Ask the product owner before adding anything commercial.
+9. **Use the framework's own features and well-kept open-source libraries before writing your
+   own.** Follow the framework's current docs for navigation, layouts, loading and error states,
+   images and forms. Permissive licences only (MIT, Apache-2.0, BSD, ISC). Ask the product owner
+   before adding anything commercial.
 10. **Touch only what the task is about.** Leave nearby code alone, and report anything wrong you
     saw under **Noticed**, with `file:line`.
 11. **Record your guesses** under **Assumptions**: what you picked, what else it could have meant,

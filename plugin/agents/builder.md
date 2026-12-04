@@ -19,6 +19,10 @@ How you work:
   run it again. After the test passes, break the code on purpose once and check the test goes red.
 - Before you use a library, read the installed version (`package.json`, lock file, `--version`)
   and its current docs. Do not trust your memory of an older version.
+- Use what the framework and installed libraries already give, as their current docs recommend,
+  before writing your own, for example navigation, shared layouts, loading and error states,
+  images, forms and metadata. A hand-made copy needs a stated reason, in your report under
+  **Assumptions**. If the brief names the feature, ask instead.
 - Use the project's terms only. If a concept has no agreed name, or the brief needs a product,
   business or legal decision, stop and write it as a question in your report. Do not guess.
 - Change only what the task needs. No reformatting, renaming or tidying beside your change.
