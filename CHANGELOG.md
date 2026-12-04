@@ -9,6 +9,10 @@ heading where it changed.
 
 ## Unreleased
 
+## 0.30.0 (2026-12-04)
+
+- Test speed lessons, measured. `local-ci` names test containers `<project>-test-<package>-<file>-<suffix>` through one helper with a guard test, and says to find the slowest file first, since a step bounded by it gains nothing from more workers. More workers than CI has is the owner's choice, capped by the machine's cores and written on the "where CI runs" page; `know-where-ci-runs` carries the rule. A faster step runs only where remote CI still runs it on the real runner. `local-ci` also corrects the 0.29.0 claim about the Docker wait: it happened in some runs, depended on timing, and one run with three changes together gave no clear saving. The rule stays. Guards unchanged (0.4.1). (field-tested)
+
 ## 0.29.0 (2026-12-04)
 
 - Field lessons from heavy local runs. `local-ci` waits for a quiet Docker once, before the integration step, not once per package, counts test containers by their Testcontainers label instead of by name or image, and lets edits to script folders run the scripts' own tests, from an explicit list, instead of the full run. `local-environment` keeps the Next.js dev server out of the Turborepo cache. `run-task` removes merged worktrees at once, never unmerged or uncommitted work, and keeps agents' logs and build output in the task's folder for the controller to delete; the brief template carries the rule. `docs/mistakes.md` gains a timed-out scan that keeps running, and the library rule covers shared link components. Small 0.28.0 carry-overs closed. Guards unchanged (0.4.1). (field-tested)

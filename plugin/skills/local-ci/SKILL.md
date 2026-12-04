@@ -114,6 +114,16 @@ defects.
 - **CI's limits.** Run with the smallest runner's heap cap (`NODE_OPTIONS=--max-old-space-size=…`),
   its core count for parallel tasks and test workers, and its time zone and locale. A build that
   needs more memory than CI has, or a test that only passes with spare cores, fails here first.
+  Faster is the owner's choice, never yours: they may run one heavy step with more workers than CI
+  has, accepting that it no longer imitates the runner. Do it only for a step remote CI also runs on
+  the real runner; where the local check is the only check, keep the runner's limits. Cap the number
+  by the machine's cores, for example `min(<the number chosen>, os.availableParallelism())`
+  (Node 18.14+; check what it reports on the runner), because CI often runs the same command and an
+  uncapped number gave CI's small runner that many workers. One project's integration step went from
+  about 600 s to 249 s by running its two packages' suites one after the other with 10 workers, and
+  the whole local check from about 14 to 7.6 minutes. Record the choice on the project's "where CI
+  runs" page. See
+  [Where CI runs](https://github.com/mgionas/ai-dev-guild/blob/main/docs/where-ci-runs.md).
 - **A clean environment.** Set `CI=true`; remove local database URLs, tokens and other secrets; make
   sure no watcher, editor or format-on-save hook touches the files while it runs.
 - **A log per step, and one verdict.** Logs go to a folder outside the checkout (or a git-ignored
@@ -142,10 +152,13 @@ holding a port, a lock or a database.
 
 **One Docker wait per check, not one per package.** If integration suites wait for a quiet Docker
 in their global setup, a task runner that starts two packages together makes each wait for the
-other's containers, and then for two quiet checks 30 seconds apart: about 150 s of one 717 s step
-was waiting. The local check waits for a quiet Docker once, before its integration step, and turns
-the per-package wait off for its children, for example through an environment variable the setup
-reads. A run of one package by hand still waits.
+other's containers, and then for two quiet checks 30 seconds apart. In some runs that was about
+150 s of a 717 s step; the waiting depended on timing and did not show in every run. One run with
+this change and two others together took 606 s against 598 to 717 s before: no clear saving. The
+rule stays: two packages that wait for each other's containers can only lose time. The local check
+waits for a quiet Docker once, before its integration step, and turns the per-package wait off for
+its children, for example through an environment variable the setup reads. A run of one package by
+hand still waits.
 
 **Count test containers by label, never by name or image.** Testcontainers puts the label
 `org.testcontainers=true` on every container it starts, so count with
@@ -156,6 +169,27 @@ a loop that matches it never ends. The reaper (Ryuk) carries the label too and l
 seconds after a run, and a reused container keeps it for ever: leave those out of the count, or
 expect the time limit. The machine is quiet when two counts 30 seconds apart are both empty. Give
 every wait loop a time limit.
+
+**Name test containers so people can read them.** Start every test container through one helper
+that names it `<project>-test-<package>-<file>-<short random suffix>`. The suffix keeps two
+worktrees that run the same file apart (six hex characters are enough: a clash fails loudly). The
+`-test-` part keeps test containers apart from the
+project's always-on ones. The name is for people reading `docker ps`: it does not replace counting
+by label. A container started with reuse gets a fixed name with no suffix, because the suffix
+changes the reuse match and leaves reused containers piling up unreaped. Take the file name from the
+test runner (for example Vitest's current test path), and check that in the installed version.
+Global setup has no current test path, so name by package there (or pass the file from the test's
+own setup), and reduce the file part to letters, digits, `-`, `_` and `.`, which Docker allows in a
+name. Add a guard test that refuses
+a test container started outside the helper, and see it fail on a planted file.
+
+**Find the slowest file first.** When a step takes about as long as its slowest file, more workers
+and shared setup no longer help: split that file. Measure per file before you choose a speed-up.
+The runner's JSON reporter gives each test's time; check in the installed version what a file's
+figures cover, since they may start at the first test and leave out imports, `beforeAll` and global
+setup. Time setup separately, for example with the runner's own setup and collect timings if it
+reports them, or a timestamp at the start and end of the setup. After the change above, the step's
+time was set by its slowest file (116 s of 249 s).
 
 **A dependency the build cannot find.** When the frozen install said everything was up to date,
 look at that package's folder inside the project before you suspect the code (pnpm:
