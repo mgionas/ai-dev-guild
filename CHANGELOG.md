@@ -9,6 +9,10 @@ heading where it changed.
 
 ## Unreleased
 
+## 0.29.0 (2026-12-04)
+
+- Field lessons from heavy local runs. `local-ci` waits for a quiet Docker once, before the integration step, not once per package, counts test containers by their Testcontainers label instead of by name or image, and lets edits to script folders run the scripts' own tests, from an explicit list, instead of the full run. `local-environment` keeps the Next.js dev server out of the Turborepo cache. `run-task` removes merged worktrees at once, never unmerged or uncommitted work, and keeps agents' logs and build output in the task's folder for the controller to delete; the brief template carries the rule. `docs/mistakes.md` gains a timed-out scan that keeps running, and the library rule covers shared link components. Small 0.28.0 carry-overs closed. Guards unchanged (0.4.1). (field-tested)
+
 ## 0.28.0 (2026-12-04)
 
 - Use the framework's own features before writing your own. One project had over 150 plain internal links and tabs with no shared layout, so every tab change reloaded the page and reset scroll and focus. Nothing in the loop caught it. The rule "Use a library before writing one" now covers the framework too (Next.js as an example), with a guard-test recipe that starts from the framework's own lint rule. The `builder` states any hand-made copy, the `fixer` keeps the framework's features, the `qa-tester` asks the question on a panel, and the `architect` joins when a change adds a route, layout or navigation. `design-review` adds a click-through with a reload marker, and the `design-checker` reads its notes. New `docs/mistakes.md` entry. Guards unchanged (0.4.1). (field-tested)

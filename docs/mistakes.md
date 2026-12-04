@@ -26,7 +26,8 @@ with an example is far less likely to come back.
 [A hand-kept list of what reads what](#a-hand-kept-list-of-what-reads-what) ·
 [Believing the label instead of the artifact](#believing-the-label-instead-of-the-artifact) ·
 [CI is a smaller machine](#ci-is-a-smaller-machine) ·
-[Raising a timeout to hide a starved machine](#raising-a-timeout-to-hide-a-starved-machine)
+[Raising a timeout to hide a starved machine](#raising-a-timeout-to-hide-a-starved-machine) ·
+[A timed-out scan that keeps running](#a-timed-out-scan-that-keeps-running)
 
 **In the way agents work:**
 [Editing the decision to match the code](#editing-the-decision-to-match-the-code) ·
@@ -288,6 +289,15 @@ apart, and give the loop a time limit. Put several heavy runs in one queue the c
 after another, instead of each agent waiting on its own. (The
 [`local-ci`](../plugin/skills/local-ci/SKILL.md) skill.)
 
+Count containers by label, not by name or image. A gate that counted every container with a random
+name also counted any container somebody started without a name, and a loop that matched the
+database image never ended, because the always-on project databases use that image too.
+Testcontainers puts `org.testcontainers=true` on every container it starts: count with
+`docker ps --filter label=org.testcontainers=true`, after checking the label in the installed
+version. The reaper carries the label too and lingers a few seconds, and a reused container keeps
+it for ever: leave those out, or expect the time limit. As above, the machine is quiet when two
+counts 30 seconds apart are both empty, and the loop has a time limit.
+
 ## Believing the label instead of the artifact
 
 A package's README says it is tree-shaken; the bundle still contains all of it. A config comment
@@ -345,6 +355,25 @@ About eight busy processes shared two cores, and a test that takes one second al
 **Fix:** a timeout that fails only on CI is a question about the machine. Count the processes per
 core first. Run fewer packages at once, or give heavy packages their own CI jobs, and the original
 timeouts hold.
+
+## A timed-out scan that keeps running
+
+```js
+// one document for every test in the file (one jsdom, or one page reused across tests)
+test("home page has no accessibility violations", async () => {
+  expect(await runAxe(document.body)).toEqual([]); // limit: 5 s
+});
+```
+
+With the whole suite running, one accessibility scan took longer than the test's 5 s limit. The test
+failed, but the scan went on in the document the tests share. The next five tests started their own
+scans there and failed with "Axe is already running". One slow scan looked like six broken pages.
+This happens only when the tests share one document, because the scan's running flag lives on one
+axe object per document.
+
+**Fix:** make the helper wait for an earlier scan to finish before it starts one, and run one scan
+per test. Give a slow file a longer limit in that file only, never globally, which would hide every
+slow test, and only after the check in the entry above shows the machine is not starved.
 
 ## Editing the decision to match the code
 

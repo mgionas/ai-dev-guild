@@ -13,7 +13,8 @@ owner should never be the first visual reviewer.
    inside the app, and use the browser's back button. Still screenshots cannot show a reload, so
    use the browser tool's script runner. Before each click, set a marker on `window` (for example
    `window.__noReload = 1`) and note the scroll position and the focused element. After the click,
-   a missing marker means the page reloaded. Compare scroll and focus the same way.
+   a missing marker means the page reloaded. Compare scroll and focus the same way. To check for
+   lost input, type a value into a field before the click and read it again after.
    Write one note per control clicked: the control, and the result (kept, reloaded, lost scroll,
    lost focus or lost input). Whoever takes the screenshots does this and writes the notes, the
    controller or an agent with a browser. The `design-checker` has no browser.

@@ -55,6 +55,8 @@
   and stop any leftover by its own PID.
 - Others may share this checkout: commit by path (`git commit -m "…" -- <paths>`).
 - Change only what this task needs. List Assumptions and Noticed. Build nothing not asked for.
+- Write logs, screenshots and build output only under the task's folder (or the place this brief
+  names), and list them in your report. The controller deletes them after the merge.
 - No personal data in code, fixtures, logs or commits.
 
 ## Report
