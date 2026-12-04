@@ -18,6 +18,7 @@ Measure the default heap on the runner itself, once:
 
 - Heap: `NODE_OPTIONS=--max-old-space-size=<the smallest runner's MB>`
 - Parallel tasks and test workers: <the smallest runner's cores>
+- Steps the owner chose to run faster than the runner: <step, workers, the cap, the date>, or none
 - Time zone and locale: `TZ=<CI's zone, usually UTC>`, `LANG=<CI's locale>`
 
 ## Caches
