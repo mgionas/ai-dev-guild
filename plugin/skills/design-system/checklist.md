@@ -40,3 +40,8 @@ the project's `rules.md` is minor. "Ready" only with zero blocking findings.
 
 Compare the screenshots with the spec as well: each width, light and dark, every reachable state,
 contrast and focus, one filled button per view, the click count of each main task.
+
+Then read the click-through notes: whoever took the screenshots changed tabs, opened and closed
+panels and dialogs, followed links inside the app and went back, and wrote one note per control.
+A full page reload, or lost scroll, focus or typed input, is blocking. Missing notes for a built
+screen are blocking too.

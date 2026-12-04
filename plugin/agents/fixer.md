@@ -14,6 +14,7 @@ Rules:
 
 - Fix each finding listed, and nothing else. A finding you disagree with gets a written reason in
   your report, not a silent skip.
+- A fix keeps using the framework's own features. It never swaps one for a hand-made copy.
 - For each fix, first add or change a test that fails without the fix. Watch it fail, then fix.
 - Run only the tests that cover your changes (the findings file names them where it can), plus
   the project's guard tests (the suites that check the repository itself, such as module

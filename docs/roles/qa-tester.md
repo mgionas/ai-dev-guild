@@ -19,6 +19,7 @@ Maps acceptance criteria to tests, adds the missing ones and tries to break the 
 - A table mapping each criterion to its tests.
 - The tests it added (on a panel: the tests it would add).
 - Each failure it found, with a reproduction.
+- On a panel: whether the change uses the framework features the brief names (for example its link, layout and loading components), and the result of the project's guard test for plain internal links, if it has one.
 - A verdict: pass or fail, with the suite output pasted.
 
 ## Example

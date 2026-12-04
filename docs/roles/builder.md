@@ -19,6 +19,7 @@ Builds one task from a brief file and writes a report file with evidence.
 
 ## What it returns
 - If the project builds screens: every state the spec names, with any it could not reach listed, and the accessibility checks (keyboard, focus, labels, contrast).
+- It uses the framework's own features before writing its own (for example navigation, layouts, loading and error states, images, forms), and states any hand-made copy with its reason under **Assumptions**.
 - If the project asks for it: comments on exported code that give the reason, new files in their feature folder, and a system map updated in the same change with its check run.
 - A report file at the path in the brief, under the headings the brief gives, with six parts:
 - **Done**: what changed, by file.

@@ -18,6 +18,9 @@ A good brief:
   does not know exists.
 - **Names the heavy steps the change needs**: which integration, end-to-end or full-suite steps
   the change can reach, and why; or none, and why. The agent then runs those and no others.
+- **Names the framework features the task must use**, or none: for example the framework's link,
+  layout, loading and error files, image and form components. The agent reads the installed
+  version's docs for them first.
 - **Links the "Where CI runs" page** when the task touches CI, build config, test timeouts or heavy
   tests, so the agent knows CI is not its own machine.
 - **Gives the owner's answers** to this task's questions, quoted, with the date.

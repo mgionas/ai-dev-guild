@@ -17,6 +17,8 @@
 - `AGENTS.md` (lines <a–b>)
 - <spec or plan section, with line range>
 - <glossary entries for the terms this task uses>
+- Framework features this task must use, or none: <for example the framework's link, layout,
+  loading and error files, image and form components>; read the installed version's docs first
 
 ## Acceptance criteria
 

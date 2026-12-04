@@ -9,6 +9,10 @@ heading where it changed.
 
 ## Unreleased
 
+## 0.28.0 (2026-12-04)
+
+- Use the framework's own features before writing your own. One project had over 150 plain internal links and tabs with no shared layout, so every tab change reloaded the page and reset scroll and focus. Nothing in the loop caught it. The rule "Use a library before writing one" now covers the framework too (Next.js as an example), with a guard-test recipe that starts from the framework's own lint rule. The `builder` states any hand-made copy, the `fixer` keeps the framework's features, the `qa-tester` asks the question on a panel, and the `architect` joins when a change adds a route, layout or navigation. `design-review` adds a click-through with a reload marker, and the `design-checker` reads its notes. New `docs/mistakes.md` entry. Guards unchanged (0.4.1). (field-tested)
+
 ## 0.27.1 (2026-12-02)
 
 - The controller decides on leftover processes itself. In use, the `orphan-check` hook's message ("tell the person") led a controller to ask the owner what to do with dev and screenshot servers its agents had left. `run-task` now has a "Leftover processes" section and a checklist line: after every hand-back, every agent the owner stops and every heavy run, the controller lists parentless processes from the project and its worktrees, stops those it or its agents started that no live agent still uses, leaves what it did not start, and tells the owner in one line afterwards. It never asks and never defers to another agent. The hook's message now puts that decision before its `kill` line, fits a subagent too ("in your hand-back"), and stays a backstop. The guards still ask before a `kill` by number, so the controller stops all leftovers in one `kill`. Guards 0.4.1. (field-tested)

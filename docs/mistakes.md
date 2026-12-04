@@ -14,7 +14,8 @@ with an example is far less likely to come back.
 [A control that becomes the outage](#a-control-that-becomes-the-outage) ·
 [A table nobody deletes from](#a-table-nobody-deletes-from) ·
 [No timeout on the slow path](#no-timeout-on-the-slow-path) ·
-[Assuming one country](#assuming-one-country)
+[Assuming one country](#assuming-one-country) ·
+[A hand-made version of a feature the framework already has](#a-hand-made-version-of-a-feature-the-framework-already-has)
 
 **In the tests and checks:**
 [A test that cannot fail](#a-test-that-cannot-fail) ·
@@ -151,6 +152,30 @@ Each line works where it was written and fails somewhere else: an amount off by 
 **Fix:** keep money with its currency code and read the minor unit from it; store UTC and convert
 with an IANA time zone; format with the user's locale. See
 [Assume no country](rules/international-by-default.md).
+
+## A hand-made version of a feature the framework already has
+
+```tsx
+// A Next.js App Router page with tabs
+<a href="/projects/42/settings">Settings</a>   // a full page load
+<Link href="/projects/42/settings">Settings</Link>   // client-side navigation
+```
+
+One app had over 150 plain internal links and only a handful of files using the framework's
+`Link`. Its tabbed sections had no shared layout, and its side panels were full pages. Every tab
+change and every panel close reloaded the whole page: the app's frame restarted, and scroll, focus
+and polling reset. Builders, fixers, code reviewers, design reviewers and the strict check passed
+it through dozens of tasks. Screenshots are still, so a reload never shows in them. Code review
+checks a change against its brief, and no brief said "use the framework's navigation". No test
+looked for plain links.
+
+**Fix:** use the framework's own feature the way its current docs recommend (navigation, shared
+layouts, loading and error states, images, forms, metadata), and do not hand-roll a copy without a
+stated reason. The brief names the features a task must use, the `qa-tester` asks whether the change
+uses them, whoever takes the screenshots clicks through a built screen and writes notes on any full
+reload, the `design-checker` reads those notes (missing notes are blocking), and a guard test
+refuses plain internal links. See
+[Use the framework or a library before writing one](rules/library-before-writing-one.md).
 
 ---
 

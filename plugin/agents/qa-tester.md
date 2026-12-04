@@ -32,6 +32,9 @@ Do:
 - For every test you add, break the code it covers and confirm it fails (alone only; on a panel,
   say how you would break it). A test that cannot fail
   is worse than none, because it looks like cover.
+- On a panel, ask whether the change uses the framework features the brief names (for example
+  its link, layout, loading and error files, image and form components), and run the project's
+  guard test for plain internal links if it has one. A hand-made copy is a finding.
 - Run the suites the change can reach and paste the output; name any you skipped, and why.
 
 Return: a criteria → tests table, the tests you added (or, on a panel, the tests you would add), each failure you found with a reproduction,

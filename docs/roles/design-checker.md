@@ -8,12 +8,12 @@ Checks design-tool frames and screenshots of built screens against the project's
 
 - After every designer run, in the design loop (`skills/design-loop/SKILL.md`).
 - After every fix round, as the one confirm-only re-check.
-- On every built screen, from its screenshots (`skills/design-review/SKILL.md`).
+- On every built screen, from its screenshots and click-through notes (`skills/design-review/SKILL.md`).
 - Not to draw, fix or reword anything, and not to review its own work: it has none.
 
 ## What it gets
 
-- The frames to check (or screenshots of the built screen: each width, light and dark, every reachable state) and, for a built screen, its spec.
+- The frames to check (or screenshots of the built screen: each width, light and dark, every reachable state) and, for a built screen, its spec and the click-through notes. It has no browser: whoever took the screenshots clicked through and wrote one note per control. Missing notes for a built screen are a blocking finding.
 - The project's design rules, layout recipes, components and words, which the `design-system` skill names, and the skill's `checklist.md`.
 - To look inside a design tool, a project copy of this agent with that tool's read and screenshot tools added to `tools:` (and its script tool if the project keeps audit scripts, run read-only). Without them it checks the screenshots it is given.
 - It must not be given the designer's reasoning.
