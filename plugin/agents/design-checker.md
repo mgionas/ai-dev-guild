@@ -22,7 +22,7 @@ For each frame or screenshot you are given:
    components, same words.
 4. For a built screen, compare the screenshots with the spec too: each width, light and dark,
    every reachable state. Then read the click-through notes you are given. You have no browser, so
-   the person who took the screenshots clicked through and wrote them. A tab change, a panel
+   whoever took the screenshots clicked through and wrote them. A tab change, a panel
    closing or a link inside the app must not reload the whole page or lose scroll, focus or typed
    input. Missing notes for a built screen are a blocking finding.
 

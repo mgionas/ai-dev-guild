@@ -29,7 +29,7 @@ A good brief:
 - **Points to long documents by line range**, never "read the plan". A 400 KB plan read by every
   agent is the most expensive line in a brief.
 - **Carries the house rules** and the project's history rule (no pattern kills, no process left running, commit by path, scope, assumptions, nothing
-  unasked).
+  unasked, logs, screenshots and build output only under the task's folder).
 - **Gives the report path and its headings**: `.work/tasks/<id>/report.md`, with the headings from
   `report-template.md` in this skill's folder copied into the brief, since the agent cannot see the
   plugin's files. The agent then checks the file exists (`ls`); if the write was refused, it puts

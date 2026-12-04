@@ -76,6 +76,14 @@ defects.
 - **An unknown file means the full run.** A changed file outside the packages escalates unless the
   project lists it as read by nothing (documentation, for example). A file nobody has classified
   is assumed to reach everything, never nothing.
+- **Script folders can narrow, from an explicit list.** A change only to repository scripts runs the
+  scripts' own test suite, not everything, when that suite already runs those scripts in full and
+  no package reads them by path. Keep the folders that qualify in an explicit list. An unknown file,
+  and any change to the selection logic itself, still escalates. Give each case a test: one edit to
+  a script's test file once escalated to the full run, about 25 minutes. This list is not the kind
+  warned against above. It does not say what reads what; it names folders whose own test suite
+  covers them in full. A test fails when a package names a listed folder by path, so the "no
+  package reads them" condition is checked, not trusted.
 - **Files read across package lines are declared where the build tool sees them.** When a
   package's code, tests or lint rules read a file outside the package (a glossary a lint rule
   checks, a generated API document, a compose file a test starts), the build tool cannot know it
@@ -131,6 +139,23 @@ machine first: count the processes per core before you raise a timeout. Before y
 flaky, rule out two causes that look like one: another process already holding a port the test or
 its runner binds (a dev server, another checkout's run), and a hung process from an earlier run
 holding a port, a lock or a database.
+
+**One Docker wait per check, not one per package.** If integration suites wait for a quiet Docker
+in their global setup, a task runner that starts two packages together makes each wait for the
+other's containers, and then for two quiet checks 30 seconds apart: about 150 s of one 717 s step
+was waiting. The local check waits for a quiet Docker once, before its integration step, and turns
+the per-package wait off for its children, for example through an environment variable the setup
+reads. A run of one package by hand still waits.
+
+**Count test containers by label, never by name or image.** Testcontainers puts the label
+`org.testcontainers=true` on every container it starts, so count with
+`docker ps --filter label=org.testcontainers=true` (check the label in the installed version).
+Docker gives every container without a name a random one, so a random name does not mean a test
+container. An image such as the database's may also run in the project's always-on containers, so
+a loop that matches it never ends. The reaper (Ryuk) carries the label too and lingers a few
+seconds after a run, and a reused container keeps it for ever: leave those out of the count, or
+expect the time limit. The machine is quiet when two counts 30 seconds apart are both empty. Give
+every wait loop a time limit.
 
 **A dependency the build cannot find.** When the frozen install said everything was up to date,
 look at that package's folder inside the project before you suspect the code (pnpm:

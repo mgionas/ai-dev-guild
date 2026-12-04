@@ -54,6 +54,7 @@ The task: $ARGUMENTS
     others. Then run the `status-keeper` agent with the steps still running, so the roadmap matches
     git. Pass each report or message for the owner through the `plain-report` skill before
     sending; the builder and fixer have only its claim-and-evidence rules in their role files.
+    Then remove the merged worktree (see Keep storage healthy).
 
 ## Controller checklist
 
@@ -72,6 +73,7 @@ Paste this into your plan and tick each line as you do it, not from memory:
 - [ ] Confirm-only re-check
 - [ ] Local check (`local-ci`) on the final head
 - [ ] Merge (pull request, or local merge with no remote)
+- [ ] Merged worktree removed and pruned, checks first (below)
 - [ ] The pages listed under `## Pages` updated in the same turn
 
 ## Leftover processes
@@ -91,6 +93,26 @@ agent that started them.
 
 The guards' `orphan-check` hook is a backstop, not this check. The guards ask before every `kill` by
 number, so the owner still sees a prompt: stop all leftovers in one `kill` that lists every number.
+
+## Keep storage healthy
+
+Hundreds of merged agent worktrees, each with its dependencies and build output, once filled a disk.
+
+- **Remove one worktree right after its branch merges:** `git worktree remove <path>`, never with
+  `--force`, then `git worktree prune`. Git refuses a worktree that is dirty or locked. If it
+  refuses, stop and look at why.
+- **Check each worktree before you remove it, by either path.** Its branch is merged into the main
+  branch (the pull request is merged, or `git branch --merged` lists it; a squash merge needs the
+  pull request check). `git -C <path> status --porcelain` prints nothing. No agent is running in it.
+  Unlock only a lock you can explain: a running agent's worktree is usually locked on purpose.
+- **Many at once:** run those checks on each worktree first. Only then move the checked folders into
+  one trash folder on the same disk, prune, and delete the trash in the background. Moving and
+  pruning skips git's own refusal, so the checks are the only guard, and staged changes in a moved
+  worktree are lost.
+- **Anything that fails a check stays,** and goes to the owner in a list.
+- **Agents cannot clean up after their report is accepted,** because they have stopped. They write
+  logs, screenshots and build output only under the task's folder (or the place the brief names)
+  and list them in the report. The controller deletes them after the merge, with the worktree.
 
 ## Dispatching agents
 
@@ -118,6 +140,8 @@ Put these in every brief, because they were each learned the hard way:
   and stop any leftover by its own PID.
 - In a shared checkout, commit by path: `git commit -m "…" -- <paths>`.
 - Change only what the task needs; list Assumptions and Noticed; build nothing unasked.
+- Write logs, screenshots and build output only under the task's folder (or the place this brief
+  names), and list them in your report. The controller deletes them after the merge.
 - Split a task likely to need more than about 110 turns (about 250K tokens of context). An agent
   near that point writes a handover file and stops; a fresh agent continues from it.
 - Hand back in a few lines (at most about 1,500 characters): status, commit range, concerns and

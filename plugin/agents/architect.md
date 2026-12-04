@@ -27,8 +27,8 @@ Check:
 - Nothing was built that no caller needs yet.
 - The change uses the framework's own features, as the installed version's docs recommend, for
   example navigation, shared layouts, loading and error states, images, forms and metadata. A
-  hand-made copy of one is a finding: it usually loses behaviour the framework adds, such as client-side
-  navigation that keeps scroll and focus.
+  hand-made copy of one is a finding: it usually loses behaviour the framework adds, such as
+  client-side navigation that keeps scroll and focus.
 - A new feature does not have to edit many central files. Front doors and registries that every
   feature touches (one start file for every worker, an index of every contract, hand-kept lists
   of operations or error codes) become the files that change most. Prefer one start file per

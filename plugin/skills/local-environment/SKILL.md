@@ -115,6 +115,12 @@ in this skill's folder.
      the test fail.
    - Staging and production run a production build, never the dev server, so the loosening
      cannot reach them. Write that rule in the local-development page.
+10. **Keep the dev server out of the build cache.** A task runner caches what a build task lists as
+    its outputs. Next.js 16 writes its dev server's output under `.next/dev`, so a build run while
+    `.next/dev` existed, with an `outputs` entry of `.next/**`, put the dev server in the cache,
+    which grew to 49 GB. Exclude it:
+    `"outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]`. Check where the
+    installed version writes its dev build before you copy this.
 
 ## What to write down
 
