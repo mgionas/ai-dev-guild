@@ -40,17 +40,17 @@ function walk(dir) {
 const files = walk(root);
 const rel = (path) => relative(root, path).split("\\").join("/");
 
-// The listed plugin: Markdown, its manifest, one PNG icon and the licence.
+// The listed plugin: Markdown, its manifest and the licence. No images or fonts: the directory
+// cannot read them as code, so it refuses any that the live version does not already have.
 for (const file of files.filter((f) => rel(f).startsWith("plugin/"))) {
   const name = rel(file);
   const allowed =
     extname(file) === ".md" ||
     name === "plugin/.claude-plugin/plugin.json" ||
-    name === "plugin/.claude-plugin/icon.png" ||
     name === "plugin/LICENSE";
   if (!allowed)
     problems.push(
-      `${name}: only Markdown, the manifest, the icon and the licence may live in plugin/`,
+      `${name}: only Markdown, the manifest and the licence may live in plugin/`,
     );
 }
 

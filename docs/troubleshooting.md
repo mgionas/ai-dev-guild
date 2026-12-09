@@ -50,6 +50,6 @@ matches your plugin: [Copy a script into your project](copy-a-script.md) has the
 ## `claude plugin validate` shows warnings
 
 Claude Code 2.1.325 passes this repository's manifests with no warnings. An older version warns that
-`documentationUrl`, `supportUrl` and `privacyPolicyUrl` are unknown fields: they are listing fields the
-plugin directory reads, so update Claude Code or ignore those three. Any other warning or error is
+`privacyPolicyUrl` is an unknown field: it is a listing field the plugin directory reads, so update
+Claude Code or ignore it. Any other warning or error is
 worth reading.

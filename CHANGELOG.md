@@ -9,6 +9,10 @@ heading where it changed.
 
 ## Unreleased
 
+## 0.30.1 (2026-12-10)
+
+- For the plugin directory, which refused 0.30.0. The plugin ships no image: the directory cannot read one as code and keeps it only if the live version has it, and no version is live yet, so `icon.png` and the manifest's `icon` field go. The manifest drops `documentationUrl` and `supportUrl`, which the review calls unrecognized, and keeps `privacyPolicyUrl`, a listing field. `local-environment` describes the certificate-trust and removal steps in words, in each system's own tools, instead of showing `sudo`, PowerShell or `caddy trust` commands, and says an agent never runs them. `scripts/check-repo.mjs` now allows only Markdown, the manifest and the licence in `plugin/`. Guards unchanged (0.4.1). (new)
+
 ## 0.30.0 (2026-12-04)
 
 - Test speed lessons, measured. `local-ci` names test containers `<project>-test-<package>-<file>-<suffix>` through one helper with a guard test, and says to find the slowest file first, since a step bounded by it gains nothing from more workers. More workers than CI has is the owner's choice, capped by the machine's cores and written on the "where CI runs" page; `know-where-ci-runs` carries the rule. A faster step runs only where remote CI still runs it on the real runner. `local-ci` also corrects the 0.29.0 claim about the Docker wait: it happened in some runs, depended on timing, and one run with three changes together gave no clear saving. The rule stays. Guards unchanged (0.4.1). (field-tested)
