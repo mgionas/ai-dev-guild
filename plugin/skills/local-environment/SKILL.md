@@ -55,7 +55,7 @@ in this skill's folder.
    - **Start telemetry only when an endpoint is set.** The app's tracing setup does nothing
      unless the standard `OTEL_EXPORTER_OTLP_ENDPOINT` variable is set, so a developer without
      the container, and every test run, pays nothing. Set it up before the app's own modules (with
-     Node's import flag, for example), or the libraries it should trace are already loaded unpatched.
+     the runtime's preload option, for example), or the libraries it should trace are already loaded unpatched.
    - **Tag every span with the environment** (`deployment.environment.name`), read from the
      same variable that decides everything else about the environment, so local, staging and
      production data never mix on a dashboard. Set it in code from that variable, or with
@@ -154,12 +154,10 @@ A local-development page, linked from `AGENTS.md`, holding:
 
 ### Trusting the local certificate authority
 
-Copy the root certificate out of the proxy's container once, then trust it. The path below is
-Caddy's; another proxy keeps its own. With a shared proxy, the container is `<shared>-proxy`.
-
-```
-docker cp <project>-proxy:/data/caddy/pki/authorities/local/root.crt ./root.crt
-```
+The developer takes a copy of the proxy's root certificate file once. In Caddy's container it is
+`pki/authorities/local/root.crt` under Caddy's data directory (`/data/caddy/`); another proxy keeps
+its own. Docker's own copy command for files in a container does this. With a shared proxy, the
+container is `<shared>-proxy`.
 
 Where Caddy runs on the host instead of in a container, its own documentation on local HTTPS
 covers trusting its root; follow that instead of the steps below.
@@ -243,17 +241,16 @@ Plan for a gap of about a minute, with the owner present for the hosts lines and
 1. Build the shared folder (compose file, main config, every project's sites file, the registry)
    and validate it. Merge every project's existing ports into the shared registry and check that
    no port appears twice: moving is when ports collide.
-2. Copy the root certificate out of the old proxy (as under "Trusting the local certificate
-   authority") and keep it as `old-root.crt`: the check in step 4 compares against it.
+2. Take a copy of the old proxy's root certificate file (where it lives: "Trusting the local
+   certificate authority") and keep it as `old-root.crt`: the check in step 4 compares against it.
 3. Stop the old proxy (`docker compose stop proxy`, never `down -v`). While it is stopped, copy
    its data volume into a new, empty one with a neutral name, so the certificate authority moves
    with it. Copy from **one** project's volume only, the one whose root the machine trusts, and
    check first that the target is empty: a second copy, or a shared proxy started once before,
    overwrites the root and every address stops matching. Another project that had its own proxy
    does not copy; its old root stays trusted until someone removes it.
-4. Start the shared proxy on the new volume and check that it serves the same root: compare
-   `openssl x509 -noout -fingerprint -sha256 -in` on `old-root.crt` and on the root copied out
-   of the new proxy, then open `https://<project>.test` in a browser: it loads with no
+4. Start the shared proxy on the new volume and check that it serves the same root: compare the
+   SHA-256 fingerprints of `old-root.crt` and of the new proxy's root file, then open `https://<project>.test` in a browser: it loads with no
    certificate warning, and the root in the browser's certificate details has the same SHA-256
    fingerprint as `old-root.crt`. The machine's trust then holds without trusting anything again.
 5. Check every host of every project in a browser.

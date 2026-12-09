@@ -9,6 +9,10 @@ heading where it changed.
 
 ## Unreleased
 
+## 0.30.2 (2026-12-10)
+
+- The plugin directory still found a "download-and-run command" in `local-environment` after 0.30.1. The last code block there copied the proxy's root certificate out of its container just before the steps that trust it. That step is now written in words, with the file's path, and the same goes for the moving steps that copy the old root and compare fingerprints; Node's import flag becomes "the runtime's preload option". Guards unchanged (0.4.1). (field-tested)
+
 ## 0.30.1 (2026-12-10)
 
 - For the plugin directory, which refused 0.30.0. The plugin ships no image: the directory cannot read one as code and keeps it only if the live version has it, and no version is live yet, so `icon.png` and the manifest's `icon` field go. The manifest drops `documentationUrl` and `supportUrl`, which the review calls unrecognized, and keeps `privacyPolicyUrl`, a listing field. `local-environment` describes the certificate-trust and removal steps in words, in each system's own tools, instead of showing `sudo`, PowerShell or `caddy trust` commands, and says an agent never runs them. `scripts/check-repo.mjs` now allows only Markdown, the manifest and the licence in `plugin/`. Guards unchanged (0.4.1). (new)
