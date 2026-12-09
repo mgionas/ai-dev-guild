@@ -54,8 +54,8 @@ in this skill's folder.
    OpenTelemetry defaults (4317, 4318) cannot run at once, so the second remaps the outside.
    - **Start telemetry only when an endpoint is set.** The app's tracing setup does nothing
      unless the standard `OTEL_EXPORTER_OTLP_ENDPOINT` variable is set, so a developer without
-     the container, and every test run, pays nothing. Load it before the app's own code (Node's
-     `--import`, for example), or the libraries it should trace are already loaded unpatched.
+     the container, and every test run, pays nothing. Set it up before the app's own modules (with
+     Node's import flag, for example), or the libraries it should trace are already loaded unpatched.
    - **Tag every span with the environment** (`deployment.environment.name`), read from the
      same variable that decides everything else about the environment, so local, staging and
      production data never mix on a dashboard. Set it in code from that variable, or with
@@ -161,17 +161,19 @@ Caddy's; another proxy keeps its own. With a shared proxy, the container is `<sh
 docker cp <project>-proxy:/data/caddy/pki/authorities/local/root.crt ./root.crt
 ```
 
-Where Caddy runs on the host instead of in a container, `caddy trust` does the copy and the
-trusting in one step.
+Where Caddy runs on the host instead of in a container, its own documentation on local HTTPS
+covers trusting its root; follow that instead of the steps below.
 
-- **macOS:** `sudo security add-trusted-cert -k /Library/Keychains/System.keychain -r trustRoot root.crt`.
-- **Linux:** copy it to `/usr/local/share/ca-certificates/<project>.crt` and run
-  `sudo update-ca-certificates` (Debian and Ubuntu); Fedora and similar use
-  `/etc/pki/ca-trust/source/anchors/` and `sudo update-ca-trust`.
-- **Windows:** in an administrator PowerShell,
-  `Import-Certificate -FilePath root.crt -CertStoreLocation Cert:\LocalMachine\Root`.
-- **Firefox** keeps its own store on every system: import the file under Settings, Privacy and
-  Security, Certificates, or enable `security.enterprise_roots.enabled` in `about:config`.
+The developer does the trust step by hand, in the system's own certificate tools; an agent never
+runs it. Point them to their system's documentation for adding a trusted root certificate:
+
+- **macOS:** in Keychain Access, add `root.crt` to the System keychain and set it to Always Trust.
+- **Linux:** the distribution's guide to adding a local certificate authority to the system store
+  (the ca-certificates package on Debian, Ubuntu, Fedora and similar).
+- **Windows:** open `root.crt`, choose to add it for the Local Machine, and place it in Trusted
+  Root Certification Authorities.
+- **Firefox** keeps its own store on every system: add the file under Settings, Privacy and
+  Security, Certificates, or let Firefox use the system's roots (its enterprise roots setting).
 
 Say plainly what this does, and how to undo it: the machine will believe any certificate that authority signs, for any
 hostname. So the authority's key stays in its volume. Nobody commits the root file or passes it around:
@@ -179,13 +181,13 @@ every developer trusts the one their own machine generated.
 
 To undo the trust, remove the certificate again:
 
-- **macOS:** `sudo security delete-certificate -c "Caddy Local Authority" /Library/Keychains/System.keychain`
-  (add `-Z <sha1>` when several roots carry that name).
-- **Linux:** delete the file you copied, then `sudo update-ca-certificates --fresh` (Debian and
-  Ubuntu) or `sudo update-ca-trust` (Fedora and similar).
-- **Windows:** in an administrator PowerShell,
-  `Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -like '*Caddy Local*' | Remove-Item`.
-- **Firefox:** remove the imported entry under Certificates, or switch the setting back.
+- **macOS:** delete the "Caddy Local Authority" entry from the System keychain in Keychain Access
+  (check its SHA-1 fingerprint when several roots carry that name).
+- **Linux:** remove the file from the system store the same way the distribution's guide added it,
+  and refresh the store as that guide says.
+- **Windows:** delete the "Caddy Local Authority" entry from Trusted Root Certification
+  Authorities in the Local Machine certificate manager.
+- **Firefox:** remove the added entry under Certificates, or switch the setting back.
 
 ## Several projects on one machine
 

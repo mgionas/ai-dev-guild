@@ -9,7 +9,9 @@ heading where it changed.
 
 ## Unreleased
 
-- For the plugin directory's policy review, which refused 0.30.0: the plugin ships no image. The directory cannot read an image or font as code, so it refuses one that the live version does not already have, and no version has been live yet; `plugin/.claude-plugin/icon.png` and the manifest's `icon` field go. The manifest also drops `documentationUrl` and `supportUrl`, which the review lists as unrecognized fields, and keeps `privacyPolicyUrl`, a listing field the directory reads. `scripts/check-repo.mjs` now refuses any file in `plugin/` other than Markdown, the manifest and the licence. Guards unchanged (0.4.1). (new)
+## 0.30.1 (2026-12-10)
+
+- For the plugin directory, which refused 0.30.0. The plugin ships no image: the directory cannot read one as code and keeps it only if the live version has it, and no version is live yet, so `icon.png` and the manifest's `icon` field go. The manifest drops `documentationUrl` and `supportUrl`, which the review calls unrecognized, and keeps `privacyPolicyUrl`, a listing field. `local-environment` describes the certificate-trust and removal steps in words, in each system's own tools, instead of showing `sudo`, PowerShell or `caddy trust` commands, and says an agent never runs them. `scripts/check-repo.mjs` now allows only Markdown, the manifest and the licence in `plugin/`. Guards unchanged (0.4.1). (new)
 
 ## 0.30.0 (2026-12-04)
 
