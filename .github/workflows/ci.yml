@@ -50,7 +50,7 @@ jobs:
 
   # Every manifest must pass the plugin validator with warnings counted as failures, the same check the
   # plugin directory runs first. The validator is pinned: an older Claude Code does not know the directory's
-  # listing fields (documentationUrl, supportUrl, privacyPolicyUrl) and warns on them.
+  # listing field privacyPolicyUrl and warns on it.
   manifests:
     name: manifests
     runs-on: ubuntu-latest
