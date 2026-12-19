@@ -9,10 +9,11 @@ argument-hint: "<task id> <round number>"
    should catch it. Leave out low findings that block nothing: they go to `.work/carried.md`.
 2. **Dispatch a fresh `fixer`** with that path. Never resume the builder's session: a long resumed
    context is slow, costly, and carries the reasoning that made the mistake.
-3. **The fixer runs only the covering tests and the guard tests**, plus lint, typecheck and format
-   of touched files. Guard tests are the suites that check the repository itself (module
+3. **The fixer runs the covering tests and the guard tests while working**, plus lint, typecheck
+   and format of touched files, and the whole unit step of each package it changed once before it
+   hands back. Guard tests are the suites that check the repository itself (module
    boundaries, declared build inputs, policy maps); name them in the findings file every round,
-   because a fix can break one that no covering test reaches. Everything else waits for the single
+   because a fix can break one that no covering test reaches. The heavy steps wait for the single
    strict local check before merging.
 4. **One combined re-check.** One reviewer (or the one or two whose findings were fixed) confirms
    each fix against the findings file and writes `.work/tasks/<id>/recheck-<n>.md` with a line

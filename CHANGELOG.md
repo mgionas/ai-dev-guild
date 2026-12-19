@@ -9,6 +9,11 @@ heading where it changed.
 
 ## Unreleased
 
+## 0.31.0 (2026-12-19)
+
+- The roadmap shows what is happening now. Each in-progress milestone carries a live state, `now`: `working` (an agent is on it), `you` (waiting on the owner) or `paused` (nobody on it, nothing asked of the owner), with a one-line `nowNote`. The page gets a "Right now" section of three cards and a pulsing dot, red "!" or pause bars on each tile, each with its words, so colour is never alone. The long headline paragraph is gone. A reopened milestone goes back to in progress. The controller sets `now` at every agent start, hand-back and owner answer; the `status-keeper` checks it against the running agents and open questions. (field-tested)
+- Faster strict checks for a set of finished tasks. The set's head is frozen when its strict check starts, so tasks that finish meanwhile join the next set. Builders and fixers run the whole unit step of each package they changed once before hand-back; heavy steps still run once, in the strict check (`heavy-runs-once`, `write-brief`, `fix-round`, `run-task`, `builder`, `fixer`). A flaky test goes to a fixer the day it shows, not onto a carried list: new `docs/mistakes.md` entry. The `local-ci` single retry stays. Guards unchanged. (field-tested)
+
 ## 0.30.2 (2026-12-10)
 
 - The plugin directory still found a "download-and-run command" in `local-environment` after 0.30.1. The last code block there copied the proxy's root certificate out of its container just before the steps that trust it. That step is now written in words, with the file's path, and the same goes for the moving steps that copy the old root and compare fingerprints; Node's import flag becomes "the runtime's preload option". Guards unchanged (0.4.1). (field-tested)

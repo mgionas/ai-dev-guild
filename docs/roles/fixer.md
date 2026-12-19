@@ -30,6 +30,6 @@ Use the ai-dev-guild:fixer agent with the findings file .work/tasks/T-12/finding
 ```
 
 ## Why it exists
-A resumed builder tends to defend its first answer. A fresh fixer reads only the findings, adds a test that fails without each fix, and runs only the tests that cover the change, plus the project's guard tests, which a fix can break without any covering test noticing. The full suite runs once, later, before merge.
+A resumed builder tends to defend its first answer. A fresh fixer reads only the findings, adds a test that fails without each fix, and runs the tests that cover the change, plus the project's guard tests, which a fix can break without any covering test noticing, then the whole unit step of each package it changed, once, before it hands back. The heavy steps run once, later, before merge.
 
 Origin: field-tested — this role ran in a production project's workflow before it was made generic.

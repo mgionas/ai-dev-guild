@@ -14,6 +14,19 @@ review → fixing → merged (or waiting on the owner, or paused when nobody is 
 incomplete, and that includes relaying a parallel agent's result. Mark only what waits on the owner
 now as needing the owner.
 
+### What is happening right now
+
+Each in-progress milestone also carries a live state, `now`, kept apart from its status: `working`
+(an agent is on it at this moment), `you` (it waits on the owner) or `paused` (nobody is on it and
+nothing is asked of the owner), with `nowNote`, one line on what or why. The page shows it in a
+"Right now" section at the top and on the milestone's tile. Without it a milestone shows "in
+progress" while nobody is on it, or while it waits on the owner, and a reopened one keeps showing
+"done".
+
+The controller sets `now` at every agent start, every agent hand-back and every owner answer. A
+milestone that is reopened goes back to in progress, never staying "done" while work on it is open.
+The `status-keeper` checks `now` against the running agents and the open questions.
+
 ### Check it against git
 
 Updating by hand is the rule, and under load it gets skipped: merged work keeps showing as being
