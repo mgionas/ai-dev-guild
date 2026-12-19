@@ -9,6 +9,12 @@ heading where it changed.
 
 ## Unreleased
 
+## 0.32.0 (2026-12-19)
+
+- The controller checks the whole board at every hand-back. New skill `maxfleet`: read the state from evidence, sort every candidate into ready, design, heavy, owner or blocked, start every ready item at once (design and heavy lanes one at a time, never two writers on the same files, never builder and reviewer of one change), rewrite the fleet board, and report in a few plain lines. `run-task` runs it when lanes are free. (field-tested)
+- Guards 0.5.0: `bash-guard` refuses `git add -N` (`--intent-to-add`) and asks before `git add .`, `git add -A` and `git commit -a`, including combined flags (`-An`, `-am`); `git add ./src` passes. Mistake "Intent-to-add on a whole folder". (field-tested)
+- Field lessons, each a few lines where it belongs. No merge without a review on file, and a re-check if there were findings (`run-task` checklist; mistake "A branch merged before its review"). Branches that each add a migration: the second waits, is renumbered, and a test keeps the order keys rising (`db-migrations`, `local-ci`). A table of what each role can hand back, from its tools (`review-panel`). A canvas layout for design frames (`design-system`, `design-loop`, the checker's checklist). Long text must not overflow, tested in the longest language and at the narrowest width (`builder`, `design-review`). Where project skills are drafted when their folder is protected (`setup`). Fast guard tests run first (`local-ci`). Size a task in its brief and split near the turn limit (`write-brief`). Ask "what is unique per what" before a table's migration (`run-task`, `ask-dont-invent`). (field-tested)
+
 ## 0.31.0 (2026-12-19)
 
 - The roadmap shows what is happening now. Each in-progress milestone carries a live state, `now`: `working` (an agent is on it), `you` (waiting on the owner) or `paused` (nobody on it, nothing asked of the owner), with a one-line `nowNote`. The page gets a "Right now" section of three cards and a pulsing dot, red "!" or pause bars on each tile, each with its words, so colour is never alone. The long headline paragraph is gone. A reopened milestone goes back to in progress. The controller sets `now` at every agent start, hand-back and owner answer; the `status-keeper` checks it against the running agents and open questions. (field-tested)

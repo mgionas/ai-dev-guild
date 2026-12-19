@@ -40,7 +40,9 @@ with an example is far less likely to come back.
 [A deferred part of a copied pattern](#a-deferred-part-of-a-copied-pattern) ·
 [Internal references in public API text](#internal-references-in-public-api-text) ·
 [A merge step that carried on](#a-merge-step-that-carried-on) ·
-[A designer reviewed its own frames](#a-designer-reviewed-its-own-frames)
+[A designer reviewed its own frames](#a-designer-reviewed-its-own-frames) ·
+[Intent-to-add on a whole folder](#intent-to-add-on-a-whole-folder) ·
+[A branch merged before its review](#a-branch-merged-before-its-review)
 
 **In the designs:**
 [Padding placed by hand instead of a stack layout](#padding-placed-by-hand-instead-of-a-stack-layout) ·
@@ -556,6 +558,36 @@ reviews their own code.
 **Fix:** split the role. The `designer` draws and never calls its work ready; a separate
 `design-checker` checks the frames against written rules and a checklist, and only frames it calls
 ready reach the owner (the [`design-loop`](../plugin/skills/design-loop/SKILL.md) skill).
+
+## Intent-to-add on a whole folder
+
+```bash
+git add -N .
+```
+
+`-N` (`--intent-to-add`) records every untracked file as added with no content. An agent used it
+to see a diff of its new files and registered about two hundred untracked files, build output and
+other agents' scratch among them. The next `git commit -a` would have committed all of them, and
+`git status` no longer showed which were new.
+
+**Fix:** name the files you mean: `git add <path>`, and commit by path
+(`git commit -m "…" -- <paths>`). The `bash-guard` hook in the optional guards plugin refuses
+`git add -N` and asks before `git add .`, `git add -A` and `git commit -a`.
+
+## A branch merged before its review
+
+```text
+task folder:  brief.md, report.md        (no review, no re-check)
+controller:   "strict check is green" → merge
+```
+
+The strict check proves the tests pass, not that someone else read the change. A branch was
+merged with no review on file, so whatever a reviewer would have found went into the main branch
+unread.
+
+**Fix:** before a merge, the task folder holds a review and, if there were findings, a re-check
+file. If either is missing, the controller writes down why before merging (the
+[`run-task`](../plugin/skills/run-task/SKILL.md) checklist).
 
 ## Padding placed by hand instead of a stack layout
 

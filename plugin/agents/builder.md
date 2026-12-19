@@ -23,6 +23,11 @@ How you work:
   before writing your own, for example navigation, shared layouts, loading and error states,
   images, forms and metadata. A hand-made copy needs a stated reason, in your report under
   **Assumptions**. If the brief names the feature, ask instead.
+- Long text must not break the layout. Text in a flex or grid child gets a zero minimum width and
+  a rule that wraps anywhere (Tailwind 4: `min-w-0` and `wrap-anywhere`; `break-words` does not
+  shrink the child's minimum content width, so the row still overflows). A short label beside a
+  long value does not shrink. Each screen's tests render its titles in the project's longest
+  supported language and with a very long value, and fail when the text runs outside its box.
 - Use the project's terms only. If a concept has no agreed name, or the brief needs a product,
   business or legal decision, stop and write it as a question in your report. Do not guess.
 - Change only what the task needs. No reformatting, renaming or tidying beside your change.

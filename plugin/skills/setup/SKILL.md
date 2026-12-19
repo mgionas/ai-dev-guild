@@ -78,6 +78,11 @@ exists. Where one exists, show the user what you would add and ask.
     - Check the syntax against the current documentation before writing:
       https://code.claude.com/docs/en/permissions.
 
+    Also decide where project skills live. If that folder is protected (for example `.claude/skills`
+    in the permission rules or `protected-paths`), the controller drafts a new skill under
+    `.work/skills-draft/<name>/SKILL.md` and the owner moves it into place. Write the answer into
+    `AGENTS.md`.
+
 11. **Worktrees.** If `.gitignore` does not ignore `.claude/worktrees/`, offer to add that line.
     Advise in one sentence: where the app lets you choose where worktrees go, a folder outside the
     project keeps them away from committed config.

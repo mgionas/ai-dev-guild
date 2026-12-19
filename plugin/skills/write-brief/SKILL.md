@@ -44,5 +44,10 @@ For a research task (market sizes, prices, rules in force elsewhere), add the se
 `research-template.md` in this skill's folder to the brief. Web searches often return little for
 local figures, and an agent told to produce a result will fill the gaps with guesses.
 
+Size the task before you dispatch it. Estimate its turns from the number of files it changes and
+the suites it must run. When the estimate nears the agent's turn limit (one project's agents stopped
+at about 90 turns), split it first, for example into the read side and the engine, each with its
+own brief.
+
 Before you send it, read it as the agent will: is there a choice it must make that you could make
 now? Make it, or make it a question for the owner.
