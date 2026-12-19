@@ -1,5 +1,5 @@
 /**
- * PreToolUse hook for shell commands: refuses four things agents keep doing, and asks about several more.
+ * PreToolUse hook for shell commands: refuses five things agents keep doing (the four numbered 1 to 4, and `git add -N` in 5b), and asks about several more.
  *
  * 1. Killing processes by pattern (`pkill -f vitest`, `killall node`, `kill $(pgrep …)`). On a
  *    machine where several agents run, a pattern kill stops every agent's tests and the CI run
@@ -16,7 +16,8 @@
  *    nothing). One command does not say which processes this agent started, so a number, a
  *    variable or a substitution (`kill $PID`, `kill $(lsof -ti :3000)`, `xargs kill`) may name
  *    someone else's. A refusal always wins over the question.
- * 5b. Refused: `git add -N` (`--intent-to-add`). Asked: `git add .`, `git add -A` (`--all`) and
+ * 5b. Refused: `git add -N` (`--intent-to-add`), also as `git stage`. Asked: `git add .` and its
+ *    whole-tree spellings (`./`, `*`, `:/`, `..`), `git add -A` (`--all`) with no path, and
  *    `git commit -a` (`--all`). Commit by path instead.
  * 6. Asked, not refused: a shell that runs a script from its input when that input is not a
  *    heredoc, a here-string or a file (`curl … | bash`, `echo … | sh -s`): the hook cannot see what
@@ -206,58 +207,112 @@ export function skipsNamedHooks(command) {
   return null;
 }
 
-// The git subcommand of a command's words: the first word that is not an option or the value of
-// `-c` / `-C`.
-const gitSub = (words) => words.findIndex((w, i) => i > 0 && !w.startsWith('-') && words[i - 1] !== '-c' && words[i - 1] !== '-C');
+// Git's global options that take their value as the next word (`git -C app add`, `git --git-dir .git add`).
+// `--exec-path` is left out: git reads a value only as `--exec-path=<dir>`, and the bare form prints and exits.
+const GIT_VALUE_OPTIONS = new Set(['-c', '-C', '--git-dir', '--work-tree', '--namespace', '--config-env', '--super-prefix']);
+
+// Where the git subcommand is in a command's words: the first word that is neither an option nor the value of one.
+// `git stage` is `git add` under another name, so it is read as `add` by the caller.
+function gitSub(words) {
+  for (let i = 1; i < words.length; i++) {
+    if (GIT_VALUE_OPTIONS.has(words[i])) i += 1;
+    else if (!words[i].startsWith('-')) return i;
+  }
+  return -1;
+}
 
 // `git commit` short options that take a value, so the letters after one are its text (`-am` is
-// `-a -m`, `-ma` is `-m a`), and the long ones that take the next word.
+// `-a -m`, `-ma` is `-m a`). `-u` and `-S` take their value only attached (`-uall`, `-Skey`): the
+// rest of the cluster is theirs and the next word is not.
 const COMMIT_VALUE_LETTERS = 'mFCct';
-const COMMIT_VALUE_OPTIONS = new Set(['--message', '--file', '--reuse-message', '--reedit-message', '--template', '--author', '--date']);
+const COMMIT_ATTACHED_LETTERS = 'uS';
+// The long ones that take the next word (or `=value`), named in full; an abbreviation counts.
+const COMMIT_VALUE_OPTIONS = ['--message', '--file', '--reuse-message', '--reedit-message', '--template', '--author', '--date', '--cleanup', '--fixup', '--squash', '--trailer', '--pathspec-from-file'];
+// `git add` long options that take a value.
+const ADD_VALUE_OPTIONS = ['--chmod', '--pathspec-from-file'];
+
+// Whether a long option `name` (as typed, without `=value`) is a prefix of one of `full`, at least `min` long.
+const abbreviates = (name, full, min) => name.length >= min && full.some((f) => f.startsWith(name));
+
+// Whether a pathspec names the whole working tree or more: `.`, `./`, `./.`, `*`, `..`, `src/..`,
+// `:/`, `:`, `:(top)`. Git's pathspec magic is dropped first (`:(top)`, `:/`), then `.` segments and
+// `..` are folded, so anything that lands on the repository root or above counts.
+function isSweep(spec) {
+  let path = spec;
+  const magic = /^:\([^)]*\)/.exec(path);
+  if (magic) path = path.slice(magic[0].length);
+  else if (path.startsWith(':/')) path = path.slice(2);
+  else if (path === ':') path = '';
+  if (/^\*+$/.test(path)) return true;
+  const kept = [];
+  for (const part of path.split('/')) {
+    if (part === '' || part === '.') continue;
+    if (part !== '..') kept.push(part);
+    else if (kept.length === 0) return true;
+    else kept.pop();
+  }
+  return kept.length === 0 || (kept.length === 1 && /^\*+$/.test(kept[0]));
+}
 
 /**
  * Why a `git add` or `git commit` stages more than the agent named, as `{ refuse, ask }` (each a
  * text or null). `git add -N` (`--intent-to-add`) marks every untracked file it names as added
  * with no content, and with `.` that was two hundred files an agent never meant to track:
- * refused. `git add .`, `git add -A` (`--all`) and `git commit -a` (`--all`) sweep up whatever is
- * in the folder, which another agent's work or a build output may be: asked about, since in an
- * agent's own worktree they are sometimes right. `git add ./src` and `git add src` name their
- * paths and pass. Short options are read as git does, in clusters (`-An`, `-am`); `-N` is
- * intent-to-add and `-n` only a dry run.
+ * refused. `git add .` and the other spellings of the whole tree (`./`, `*`, `:/`, `..`), `git add -A`
+ * (`--all`) with no path, and `git commit -a` (`--all`) sweep up whatever is in the folder, which
+ * another agent's work or a build output may be: asked about, since in an agent's own worktree they
+ * are sometimes right. `git add ./src`, `git add src` and `git add -A src` name their paths and pass,
+ * and so does a dry run (`-n`), which stages nothing. `git add -u` and `git commit -m x .` take only
+ * tracked files and pass too: they cannot add what no one meant to track. Short options are read as
+ * git does, in clusters (`-An`, `-am`); `-N` is intent-to-add and `-n` only a dry run.
  */
 export function riskyStaging(command) {
   const result = { refuse: null, ask: null };
   for (const { words } of commandParts(command)) {
     if (words[0] !== 'git') continue;
     const at = gitSub(words);
-    const sub = words[at];
+    const sub = words[at] === 'stage' ? 'add' : words[at];
     if (sub !== 'add' && sub !== 'commit') continue;
     let all = false;
-    let dot = false;
+    let update = false;
+    let dry = false;
     let intent = false;
     let skip = false;
     let options = true;
+    const paths = [];
     for (const w of words.slice(at + 1)) {
       if (skip) {
         skip = false;
         continue;
       }
       if (!options || !w.startsWith('-') || w === '-') {
-        if (sub === 'add' && w === '.') dot = true;
+        paths.push(w);
         continue;
       }
       if (w === '--') {
         options = false;
       } else if (w.startsWith('--')) {
         const name = w.split('=')[0];
-        if (sub === 'add' && name.length >= '--inten'.length && '--intent-to-add'.startsWith(name)) intent = true;
-        if (name.length >= '--al'.length && '--all'.startsWith(name)) all = true;
-        if (sub === 'commit' && COMMIT_VALUE_OPTIONS.has(name) && !w.includes('=')) skip = true;
+        const bare = !w.includes('=');
+        if (sub === 'add') {
+          if (abbreviates(name, ['--intent-to-add'], '--inten'.length)) intent = true;
+          if (abbreviates(name, ['--all'], '--a'.length)) all = true;
+          if (abbreviates(name, ['--no-ignore-removal'], '--no-ignore-r'.length)) all = true;
+          if (abbreviates(name, ['--dry-run'], '--dr'.length)) dry = true;
+          if (abbreviates(name, ['--update'], '--up'.length)) update = true;
+          if (bare && abbreviates(name, ADD_VALUE_OPTIONS, '--ch'.length)) skip = true;
+        } else {
+          if (abbreviates(name, ['--all'], '--al'.length)) all = true;
+          if (bare && abbreviates(name, COMMIT_VALUE_OPTIONS, '--me'.length)) skip = true;
+        }
       } else {
         for (const [i, letter] of [...w.slice(1)].entries()) {
           if (sub === 'add' && letter === 'N') intent = true;
           if (sub === 'add' && letter === 'A') all = true;
+          if (sub === 'add' && letter === 'n') dry = true;
+          if (sub === 'add' && letter === 'u') update = true;
           if (sub === 'commit' && letter === 'a') all = true;
+          if (sub === 'commit' && COMMIT_ATTACHED_LETTERS.includes(letter)) break;
           if (sub === 'commit' && COMMIT_VALUE_LETTERS.includes(letter)) {
             skip = i === w.length - 2;
             break;
@@ -266,8 +321,14 @@ export function riskyStaging(command) {
       }
     }
     if (intent) result.refuse ??= 'git add -N (--intent-to-add) marks every untracked file it names as added, empty';
-    if (dot) result.ask ??= '`git add .` stages everything in the folder';
-    if (all) result.ask ??= sub === 'add' ? '`git add -A` stages everything in the repository' : '`git commit -a` stages every changed file';
+    if (sub !== 'add' || dry) {
+      if (sub === 'commit' && all) result.ask ??= '`git commit -a` stages every changed file';
+      continue;
+    }
+    // With `-u` alone only tracked files are touched, whatever the path.
+    if (update && !all) continue;
+    if (paths.some(isSweep)) result.ask ??= '`git add .` stages everything in the folder';
+    else if (all && paths.length === 0) result.ask ??= '`git add -A` stages everything in the repository';
   }
   return result;
 }
@@ -362,7 +423,7 @@ function judge(command, projectDir) {
     const skip = skipsHooks(script);
     if (skip) block(`${skip} skips git hooks. Hooks are never skipped: fix what the hook reports instead.`);
     const staging = riskyStaging(script);
-    if (staging.refuse) block(`${staging.refuse}. Commit by path: \`git add <path>\` for each file, or \`git commit -m "…" -- <paths>\`.`);
+    if (staging.refuse) block(`${staging.refuse}. To see a new file in a diff, use \`git diff --no-index /dev/null <file>\`; to stage it, add it by path (\`git add <path>\`). Commit by path: \`git commit -m "…" -- <paths>\`.`);
     for (const target of writeTargets(script)) {
       const rel = target.replace(/^\.\//, '');
       const rule = protectingRule(rel, rules);
