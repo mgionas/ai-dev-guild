@@ -132,8 +132,8 @@ defects.
 - **A retry only for tests the branch did not touch.** When a step fails solely on test files the
   branch never changed, run just those files once more. If they pass, mark the step
   `PASS-on-retry`, list them as flaky, and send each to a fixer the same day: a flaky test is fixed
-  when it shows, not carried as a row or an open task for later (see `docs/mistakes.md`, "A flaky
-  test carried instead of fixed"). The usual fix waits for the control's real state (a find-by
+  when it shows, not carried as a row or an open task for later (see ["A flaky test carried
+  instead of fixed"](https://github.com/mgionas/ai-dev-guild/blob/main/docs/mistakes.md)). The usual fix waits for the control's real state (a find-by
   query, or a wait until the control is enabled), never a longer timeout. If any failing file was
   changed by the branch, retry nothing. Retry nothing either when any other failure is in the log (an
   unhandled error, or a failed package that names no test file), or when the base is HEAD itself.

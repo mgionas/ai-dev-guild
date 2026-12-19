@@ -20,7 +20,9 @@ A good brief:
   does not know exists.
 - **Names the heavy steps the change needs**: which integration, end-to-end or full-suite steps
   the change can reach, and why; or none, and why. The unit step of a changed package is not one
-  of them. The agent runs the heavy steps named and no others.
+  of them. Name the integration tests only for a change to routes, contracts or background jobs:
+  the builder runs those once before its report. Every other heavy step waits for the strict
+  local check.
 - **Names the framework features the task must use**, or none: for example the framework's link,
   layout, loading and error files, image and form components. The agent reads the installed
   version's docs for them first.

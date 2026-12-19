@@ -379,14 +379,16 @@ slow test, and only after the check in the entry above shows the machine is not 
 ## A flaky test carried instead of fixed
 
 ```js
-await page.click("#save");              // the button is still disabled while the form validates
-await expect(page.getByText("Saved")).toBeVisible();   // times out one run in five
+render(<Form />);
+fireEvent.click(screen.getByText("Save"));   // fires at once; the button is still disabled while the form validates
+expect(await screen.findByText("Saved")).toBeVisible();   // passes only when validation is quick
 ```
 
 A set of finished tasks went through the strict check nine times, about two hours, before one run
 passed. Three of the failures were flaky tests that had been seen before. Each had been written
-down as "flaky, open task" and left for later, and each run that met one failed, was retried, and
-cost another full check. A retry tells flaky from broken; it does not make the test sound.
+down as "flaky, open task" and left for later. A flaky test that passes its retry costs nothing; it
+cost a full check each time it failed its retry too, or stood beside a real failure, where nothing
+is retried. A retry tells flaky from broken; it does not make the test sound.
 
 **Fix:** keep the single retry and the `PASS-on-retry` label, and send each flaky test to a fixer
 the same day it shows. The usual cause is a test that acts before the page is ready. Wait for the

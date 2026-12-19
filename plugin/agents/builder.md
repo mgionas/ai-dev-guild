@@ -44,8 +44,10 @@ How you work:
 - Run the tests the brief names as covering your change, plus the project's guard tests, lint and
   typecheck. Paste their output. Before you hand back, run the whole unit step of every package you
   changed, once (minutes; it catches a break in neighbouring code that no covering test reaches).
-  Run a heavy suite (integration, end-to-end, the full local check) only where the brief says the
-  change can reach it, and say in the report which ones you ran or skipped, and why.
+  Heavy steps (integration, end-to-end, the full local check) run once, in the strict local check.
+  The one exception is a heavy step the brief names for a change to routes, contracts or
+  background jobs (its integration tests): run it once before you hand back. Say in the report
+  which heavy steps you ran or skipped, and why.
 - Run tests so that failures show in full and passing tests show as a count, using the runner's
   own quiet output (check the option against the installed version). Write the full output to a
   log file and print its path. Never pipe test output (`| tail`, `| grep`, `| tee`) without

@@ -12,7 +12,7 @@ flowchart TD
     BR --> B["Fresh builder<br/>test first, builds, pastes evidence"]
     B --> RP["Report file<br/>Done · Evidence · Assumptions · Noticed · Questions"]
     RP --> RV["Review panel<br/>never the builder; sized to the risk"]
-    RV -->|findings| F["Fresh fixer<br/>findings file, covering tests only"]
+    RV -->|findings| F["Fresh fixer<br/>findings file, covering tests, unit step once"]
     F --> RC["One re-check<br/>confirms fixes, does not reopen"]
     RC -->|"still blocking (ask the owner after round 2)"| F
     RV -->|clean| CI["Strict local check<br/>mirrors CI, no skips, no cache"]
@@ -38,8 +38,8 @@ flowchart TD
 5. **Review.** Reviewers are chosen by what the change touches, run in parallel with separate
    scopes, and get the diff and the rules, never the builder's reasoning.
    ([`review-panel`](../plugin/skills/review-panel/SKILL.md))
-6. **Fix.** Findings go to a fresh fixer as one file. The fixer runs only the tests that cover its
-   changes. ([`fix-round`](../plugin/skills/fix-round/SKILL.md))
+6. **Fix.** Findings go to a fresh fixer as one file. The fixer runs the tests that cover its
+   changes, then the unit step of each package it changed, once. ([`fix-round`](../plugin/skills/fix-round/SKILL.md))
 7. **Re-check.** One combined re-check confirms the fixes. It does not reopen the review. After the
    second fix round, the owner decides whether to continue.
 8. **Strict local check.** The checks run once, the way CI runs them, on what the change can

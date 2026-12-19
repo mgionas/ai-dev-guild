@@ -39,7 +39,7 @@ Updated <date>: <one sentence on where things stand>
 
 ### M1 <milestone> — <done | active | planned> (<merged>/<total> steps)
 
-Right now (active only): <working | waiting on you | paused> — <one line: what, or why>
+Right now (active only): <working | waiting on you (`you` on the page) | paused> — <one line: what, or why>
 
 | Step | Stage | Plan task | Note |
 
@@ -106,6 +106,10 @@ Only an `active` milestone carries `now`; the page ignores it on any other statu
 milestone with no valid `now` is counted as "no live state set" rather than shown as working. A
 milestone that is reopened goes back to `active`: its status never stays `done` while work on it is
 open.
+
+The word "paused" is used three ways: a step's stage `paused` (stalled for 2 days; `waiting` on the
+page), a milestone's `now` of `paused` (nobody on it, set at once), and "pending" in the legend (a
+status for waiting or later work). They are separate.
 
 One item per plan task; the owner's open actions are items with `needsOwner: true`; the "Later"
 table becomes pending items with `ref: "Later"`.

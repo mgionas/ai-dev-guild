@@ -3,22 +3,24 @@
 Builders and fixers run the tests that cover their change while they work, and the whole unit
 step of every package they changed once before they hand back. The heavy checks (integration,
 end-to-end, mutation, the full local check) run a single time, in the strict local check just
-before merging, and only on what the change can reach.
+before merging, and only on what the change can reach. The one exception is a heavy step the
+brief names for a change to routes, contracts or background jobs (its integration tests): the
+builder runs it once before its report, and a fixer does not repeat it.
 
 **Why:** Rerunning a twenty-minute suite after every small fix on unchanged code was a large share
 of the time spent. Running every suite for a change that reaches none of them is the same waste,
 and on a machine shared by several agents it starves everyone else's runs. The unit step is cheap
 (minutes) and catches a break in neighbouring code that no covering test reaches, so it is run
 once by the builder instead of being found by a strict check that takes an hour. One set of
-finished tasks needed nine full strict checks before one passed, each a failure the builder's own
-unit run would have shown.
+finished tasks needed nine full strict checks before one passed; several of the failures were
+breaks a unit run by the builder would have shown.
 
 **How to apply:**
 
 - Briefs name the covering tests, and say which heavy steps the change needs and why.
 - Before hand-back, a builder or fixer runs the full unit step of each package its change touched,
   once. It is not a heavy step: it stays in minutes. Integration, end-to-end and the other heavy
-  steps are not part of it.
+  steps are not part of it, except the one the brief names (see above).
 - Before a heavy run, write down which packages or areas the change can reach and which steps
   cover them. Let the build tool decide what is affected; never keep a hand-written map.
 - Run the full suite when the change reaches everything (CI files, the check itself, root config,

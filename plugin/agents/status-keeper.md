@@ -20,6 +20,8 @@ roadmap page's rows. You never edit code, commit, push, merge or message anyone.
 - **The work still running**: which steps an agent or a person is working on right now. You cannot
   see other agents yourself, so the controller lists them. A step it does not name is not running.
   A scheduled run has no controller and no such list: then check 2 only reports.
+- **The open questions for the owner**, stated even when there are none ("Open questions: none").
+  A brief without this line means check 7 only reports.
 - A report path.
 
 ## Evidence
@@ -33,8 +35,8 @@ roadmap page's rows. You never edit code, commit, push, merge or message anyone.
   holds that the main branch does not.
 - Task ledgers or progress files the project keeps, if the brief names them.
 - The plan, for which step belongs to which milestone.
-- **The open questions for the owner**, which the controller lists with the running work. A milestone
-  is waiting on the owner only if one of them belongs to it.
+- A milestone is waiting on the owner only if one of the open questions the controller listed
+  belongs to it.
 
 Fetch first. Never guess a date or a number: read it.
 
@@ -59,21 +61,26 @@ Fetch first. Never guess a date or a number: read it.
 5. **Milestones against their items.** A milestone with at least one item, whose items are all
    done: set it done, with the merge that finished it. Bring each milestone's count
    ("<merged>/<total> steps") in line with its steps. A milestone at done with an item or step
-   open again (it was reopened): set it back to active and say so; a milestone is never "done"
-   while work on it is open. A milestone at active with no item active: report it, and change
-   nothing. A stored parent status the page
-   shows on its own is the one that drifts; check every one against its children, every run.
+   open again (it was reopened): set it back to active only when git shows the open work (a branch
+   with commits the main branch lacks, an open pull request, or a ledger line for the step), and
+   say so; the reopened milestone has no `now`, so list it as drift for the controller. Without
+   that evidence, report it and change nothing. A milestone at active with no item active: report
+   it, and change nothing. A stored parent status the page shows on its own is the one that
+   drifts; check every one against its children, every run.
 6. **Text that git contradicts.** A note or title that names a state git disproves ("waits for the
    owner's OK to push" when the pull request is merged): replace only that sentence.
 7. **The live state (`now`).** Each in-progress milestone has `now` and `nowNote`. Check them against
    the evidence: `working` needs a running agent on one of its steps (the controller's list);
    `you` needs an open question that belongs to it; `paused` means neither. A milestone whose
    `now` the evidence contradicts, or has none, is reported as drift with what the evidence says
-   it should be. Set `now` yourself only when the evidence is plain (no agent named and no open
-   question: `paused`), and never to `working` or `you`: those need the controller's word. A
-   On a run with no list of running work, report only.
-8. **The headline.** When anything changed, set the "Updated" date to today's date where the project
-   works. When nothing changed, leave it. The page has no headline paragraph.
+   it should be. Never change a milestone that is at `you`: report it. Never set `working` or
+   `you`: those need the controller's word. Set `paused` only from `working` or from no value, and
+   only when the brief gave both the running work and the open questions (even "none") and neither
+   names the milestone; write the `nowNote` "Nobody on it since <date>". On a run without both
+   lists, report only.
+8. **The updated date.** When anything changed, set the "Updated" date to today's date where the
+   project works. When nothing changed, leave it. The page has no headline paragraph; the
+   one-sentence note after the date in `docs/roadmap.md` is the controller's, not yours.
 9. **The QA board**, if the project keeps one: a merge since the last run with no update entry is
    reported, not written. Writing the checks a tester should run needs the change in hand.
 
@@ -100,6 +107,6 @@ Write the full report to the path you are given. Return at most 15 lines:
 
 - each change as `<step or item>: <from> → <to>, <evidence>`;
 - each milestone whose live state drifts from the evidence;
-- what you left alone and why (unclear evidence, the owner's call, a milestone at done with open
-  items);
+- what you left alone and why (unclear evidence, the owner's call, a milestone at active with no
+  item active);
 - merges with no QA board entry, if any.

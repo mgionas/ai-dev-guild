@@ -74,11 +74,11 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .07em; text-t
 section { display: grid; gap: 12px; }
 .track { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
 .ms { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
-.ms:hover { border-color: var(--muted); }
 .ms:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ms[data-now="working"] { border-color: var(--active); }
 .ms[data-now="you"] { border-color: var(--you); }
 .ms[data-now="paused"] { border-color: var(--pending); }
+.ms:hover { border-color: var(--muted); }
 .ms[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .ms-now { display: flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: 11px; font-weight: 500; }
 .ms-now[data-now="working"] { color: var(--active); }
@@ -151,8 +151,13 @@ section { display: grid; gap: 12px; }
 .notice { background: var(--surface); border: 1px dashed var(--line); border-radius: 8px; padding: 14px 16px; color: var(--muted); }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); }
 .legend span { display: inline-flex; gap: 6px; align-items: center; }
-@media (max-width: 1020px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rightnow { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 620px) { .board { grid-template-columns: minmax(0, 1fr); } .wrap { padding-block: 20px 40px; } }
+@media (max-width: 1020px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .board, .rightnow { grid-template-columns: minmax(0, 1fr); }
+  .wrap { padding-block: 20px 40px; }
+  .filterline button, .subs > summary { padding-block: 13px; }
+  .filterline button { padding-inline: 6px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .card, .ms { transition: border-color .15s; }
   .ico-working::after { animation: pulse 1.8s ease-out infinite; }
@@ -286,7 +291,7 @@ function renderRightNow() {
     box.append(card);
   }
   const unset = loaded ? active.filter(m => !nowOf(m)).length : 0;
-  if (unset) missing.textContent = unset + " in-progress milestone" + (unset === 1 ? " has" : "s have") + " no live state set yet, so it appears in none of these cards.";
+  if (unset) missing.textContent = unset + " in-progress milestone" + (unset === 1 ? " has" : "s have") + " no live state set yet, so " + (unset === 1 ? "it appears" : "they appear") + " in none of these cards.";
 }
 
 function renderTrack() {

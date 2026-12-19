@@ -32,7 +32,7 @@ The `status-keeper` checks `now` against the running agents and the open questio
 Updating by hand is the rule, and under load it gets skipped: merged work keeps showing as being
 built, stalled work as active, and a milestone keeps a status nobody has touched for weeks. So after
 every merge and every agent hand-back (other than the keeper's own), run the `status-keeper` agent,
-and give it the steps still running (it cannot see other agents). Also schedule it once a day, if
+and give it the steps still running and the open questions for the owner, even "none" (it cannot see other agents or the owner). Also schedule it once a day, if
 the project can run scheduled tasks, so a forgotten run is caught the next morning; with no list of
 running work, that run only reports stalled steps. It changes a status only with evidence and
 reports each change as "from → to, evidence"; read its report before you send the owner yours.

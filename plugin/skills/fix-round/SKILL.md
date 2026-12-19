@@ -1,6 +1,6 @@
 ---
 name: fix-round
-description: "Run a fix round — one findings file, a fresh fixer agent, only the covering tests, then one confirm-only re-check. Use after a review finds something to fix."
+description: "Run a fix round — one findings file, a fresh fixer agent, the covering tests and the unit step of each changed package, then one confirm-only re-check. Use after a review finds something to fix."
 argument-hint: "<task id> <round number>"
 ---
 

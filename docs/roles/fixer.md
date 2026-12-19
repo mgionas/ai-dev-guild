@@ -1,6 +1,6 @@
 # fixer
 
-Fixes a precise list of review findings in a fresh context and reruns only the tests that cover them.
+Fixes a precise list of review findings in a fresh context and reruns the tests that cover them, then the unit step of each package it changed, once.
 
 **Edits:** code and tests named by the findings · **Default model:** sonnet · **Tools:** Read, Grep, Glob, Edit, Write, Bash
 
