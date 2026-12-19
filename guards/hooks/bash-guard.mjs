@@ -234,9 +234,12 @@ const ADD_VALUE_OPTIONS = ['--chmod', '--pathspec-from-file'];
 // Whether a long option `name` (as typed, without `=value`) is a prefix of one of `full`, at least `min` long.
 const abbreviates = (name, full, min) => name.length >= min && full.some((f) => f.startsWith(name));
 
+// Stands for a path that a command substitution produced: it names something, and not the whole tree.
+const SUBSTITUTION = '\0substitution';
+
 // Whether a pathspec names the whole working tree or more: `.`, `./`, `./.`, `*`, `..`, `src/..`,
 // `:/`, `:`, `:(top)`. Git's pathspec magic is dropped first (`:(top)`, `:/`), then `.` segments and
-// `..` are folded, so anything that lands on the repository root or above counts.
+// `..` are folded, so a path that names nothing below the root or above it counts.
 function isSweep(spec) {
   let path = spec;
   const magic = /^:\([^)]*\)/.exec(path);
@@ -248,9 +251,9 @@ function isSweep(spec) {
   for (const part of path.split('/')) {
     if (part === '' || part === '.') continue;
     if (part !== '..') kept.push(part);
-    else if (kept.length === 0) return true;
     else kept.pop();
   }
+  // Nothing left names the root or above it (`..`, `../..`, `src/..`); `../shared/x.ts` names a file below it.
   return kept.length === 0 || (kept.length === 1 && /^\*+$/.test(kept[0]));
 }
 
@@ -268,7 +271,11 @@ function isSweep(spec) {
  */
 export function riskyStaging(command) {
   const result = { refuse: null, ask: null };
-  for (const { words } of commandParts(command)) {
+  for (const part of commandParts(command)) {
+    // A redirect and its target are not paths (`git add -A 2>&1` names none), and a `*` that
+    // `commandParts` left where a `$(…)` stood is a list the hook cannot see, not the whole tree.
+    const substituted = Object.assign(part.words.map((w, k) => (part.expanded[k] && w === '*' ? SUBSTITUTION : w)), { expanded: part.expanded });
+    const { words } = withoutRedirects({ ...part, words: substituted });
     if (words[0] !== 'git') continue;
     const at = gitSub(words);
     const sub = words[at] === 'stage' ? 'add' : words[at];

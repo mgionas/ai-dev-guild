@@ -1242,6 +1242,18 @@ test('bash-guard refuses git add -N and asks before a sweeping add or commit', (
     'git add -A ..',
     'git stage .',
     'git stage -A',
+    // A redirect is not a path: `-A` with one still has none.
+    'git add -A 2>&1',
+    'git add -A 2>/dev/null',
+    'git add -A > /dev/null',
+    'git add -A 2>&1 | tail -5',
+    'git add --all >/dev/null 2>&1 && git commit -m x',
+    'git add -A &> log.txt',
+    'git stage -A 2>&1',
+    'git add . 2>&1',
+    'git commit -a -m x 2>&1',
+    'git add ../..',
+    'git add ../',
     'git -C app add .',
     'git --git-dir .git add -A',
     'git --git-dir=.git add -A',
@@ -1274,6 +1286,16 @@ test('bash-guard refuses git add -N and asks before a sweeping add or commit', (
   ]);
   expectBash(dir, 'allow', [
     'git add src/app.ts',
+    'git add src 2>&1',
+    'git add -A src 2>&1',
+    'git commit -m x 2>&1',
+    // A path from a command substitution is a list the hook cannot see, not the whole tree.
+    'git add $(git diff --name-only)',
+    'git add `git diff --name-only`',
+    'git add -A $(git diff --name-only)',
+    // `..` names a file below the parent folder.
+    'git add ../shared/x.ts',
+    'git add ../../shared',
     'git add ./src',
     'git add src/.',
     'git add src .gitignore',
