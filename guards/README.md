@@ -20,7 +20,7 @@ stop the things agents keep doing by accident.
 |               | asks: deleting, moving, writing or re-moding a git hook, hook manager file or `.git/config` (`rm .git/hooks/…`, `chmod -x .husky/…`, `lefthook.yml`) |
 |               | asks: `lefthook uninstall`, `pre-commit uninstall`, and `perl -pi` or `ruby -pi` on a hook file, as for `sed -i`                                |
 |               | asks: `git commit` or `git push` with pre-commit's `SKIP=` set; a variable set to a secret file name and then expanded, also by a nested shell (`F=.env; cat $F`, `F=.env bash -c 'cat $F'`) |
-|               | asks: `git add .`, `git add -A` (`--all`) and `git commit -a` (`--all`), which may stage files that are not the task's; commit by path. `git add ./src` passes |
+|               | asks: `git add .` (and `./`, `*`, `:/`, `..`), `git add -A` (`--all`) with no path and `git commit -a` (`--all`), which may stage files that are not the task's; commit by path. `git add ./src`, `git add -A src` and a dry run (`-n`) pass |
 | `guard-reads` | the Read and Grep tools opening a secret file (`.env`, `.env.*` in any folder; not `.env.example`, `.env.sample`, `.env.template`)              |
 | `orphan-check` | an agent's stop, once, while a Node process in your project has lost its parent; it lists them so the agent stops each by number (`kill <pids>`, which `bash-guard` asks about) |
 | `after-edit`  | nothing by itself: if your project has an executable `.claude/after-edit`, it runs it on each edited file and sends any failure back to Claude  |
@@ -79,6 +79,10 @@ your settings are the layer for them.
   naming `core.hooksPath` are refused as written, but not when the name is built from a variable or the
   variable is set with `declare -x`. A `git` alias that adds `--no-verify`, and an included config file
   (`git config include.path …`) that sets `core.hooksPath`, are not seen.
+- **Staging that touches only tracked files.** `git add -u` and `git commit -m x .` (a path with a commit)
+  are not asked about, though they take every tracked change in the folder, as `git commit -a` does: they
+  cannot add a file nobody meant to track, which is what the check is for. Staging a folder by a variable
+  (`git add "$dir"`) or from a list (`git ls-files -o | xargs git add`) is not seen either.
 - **A leftover process outside its reach.** `orphan-check` sees only Node processes (`node`, not
   `nodejs`, `node22` or a path with a space) whose command line or working folder is inside the
   project, and only where `ps` runs (not Windows; in a sandbox without `ps` it says nothing). A worker

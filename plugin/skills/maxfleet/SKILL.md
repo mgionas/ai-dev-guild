@@ -37,8 +37,10 @@ Put each in one bucket:
 ## 3. Start
 
 - **Every `READY` item at once, in one message.** Not one per hand-back.
-- **One at a time** in the design lane and in the heavy lane. With several heavy runs queued, run
-  them one after another ([heavy runs once](../../../docs/rules/heavy-runs-once.md)).
+- **One at a time** in the heavy lane, and one agent at a time per design file in the design lane.
+  With several heavy runs queued, run them one after another
+  ([heavy runs once](../../../docs/rules/heavy-runs-once.md)). A `READY` item whose brief names a
+  heavy step counts against the heavy lane while it runs that step.
 - **Never two writers on the same files.** Two tasks that change one folder run one after the
   other, or in separate worktrees on files that do not overlap.
 - **Never the builder and the reviewer of one change.** A fresh agent for each.
@@ -46,8 +48,8 @@ Put each in one bucket:
 
 ## 4. Rewrite the fleet board
 
-A file the project names in its setup (for example `.work/fleet-<date>.md`). Rewrite it whole each
-time, from step 1, so it never drifts: one line per item with its bucket, its agent or branch, and
+By default `.work/fleet-<date>.md`, unless the project's `AGENTS.md` names another file. Rewrite it
+whole each time, from step 1, so it never drifts: one line per item with its bucket, its agent or branch, and
 what it waits for. Delete finished items.
 
 ## 5. Report

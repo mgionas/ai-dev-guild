@@ -577,7 +577,7 @@ other agents' scratch among them. The next `git commit -a` would have committed 
 ## A branch merged before its review
 
 ```text
-task folder:  brief.md, report.md        (no review, no re-check)
+task folder:  brief.md, report.md        (no findings file, no re-check)
 controller:   "strict check is green" → merge
 ```
 
@@ -585,8 +585,8 @@ The strict check proves the tests pass, not that someone else read the change. A
 merged with no review on file, so whatever a reviewer would have found went into the main branch
 unread.
 
-**Fix:** before a merge, the task folder holds a review and, if there were findings, a re-check
-file. If either is missing, the controller writes down why before merging (the
+**Fix:** before a merge, the task folder holds `findings-<n>.md` (or a note that the panel found
+nothing) and, if there were findings, `recheck-<n>.md`. If either is missing, the controller writes down why before merging (the
 [`run-task`](../plugin/skills/run-task/SKILL.md) checklist).
 
 ## Padding placed by hand instead of a stack layout

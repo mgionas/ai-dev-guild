@@ -52,8 +52,9 @@ The task: $ARGUMENTS
    checks. Paste which steps ran and which were skipped, and why. With no local check set up yet,
    run the commands in the project's `AGENTS.md` in the order CI runs them, and say in the report
    that this is what you did.
-10. **Merge** only when the task folder holds a review and, if there were findings, a re-check
-    file; with either missing, write the reason down first. Merge the task branch into main: open a pull request when the project has a remote, or
+10. **Merge** only when the task folder holds `findings-<n>.md` (or a one-line note that the panel
+    found nothing) and, if there were findings, `recheck-<n>.md`; with either missing, write the
+    reason down first. Merge the task branch into main: open a pull request when the project has a remote, or
     merge locally (`git merge --no-ff task/<id>`) when it has none. Then update the pages the
     project lists under `## Pages` in its `AGENTS.md` (the roadmap and QA board by the
     `progress-boards` skill, the system map by the `system-map` skill) in the same turn, and no
@@ -74,14 +75,15 @@ Paste this into your plan and tick each line as you do it, not from memory:
 - [ ] Build (one fresh builder)
 - [ ] Read **Assumptions** first, then the rest of the report
 - [ ] Leftover processes checked and decided after each hand-back, stopped agent and heavy run (below)
+- [ ] [`maxfleet`](../maxfleet/SKILL.md) run at each hand-back when lanes are free
 - [ ] Choose the panel (`review-panel`); one combined reviewer only for docs-only changes, code
       always gets the panel (no second model or no human available: go ahead, say so in the merge report)
 - [ ] Reviewers get the diff, brief and rules, never the builder's reasoning or report first
 - [ ] Fix round (`fix-round`) with a fresh fixer
 - [ ] Confirm-only re-check
 - [ ] Local check (`local-ci`) on the final head
-- [ ] The task folder holds a review and, if there were findings, a re-check file; otherwise the
-      reason is written down before the merge
+- [ ] The task folder holds `findings-<n>.md` (or a note that the panel found nothing) and, if there
+      were findings, `recheck-<n>.md`; otherwise the reason is written down before the merge
 - [ ] Merge (pull request, or local merge with no remote)
 - [ ] Merged worktree removed and pruned, checks first (below)
 - [ ] The pages listed under `## Pages` updated in the same turn

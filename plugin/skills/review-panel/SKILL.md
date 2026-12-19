@@ -36,6 +36,9 @@ you ask for a file or a command.
 | `qa-tester`, `docs-keeper`, `builder`, `fixer`, `db-migrations` | Read, Grep, Glob, Edit, Write, Bash | a report file and changes |
 | `designer`, `copywriter` | Read, Grep, Glob, Edit, Write | a file; it cannot run anything |
 | `ux-researcher` | Read, Grep, Glob, Edit, Write, WebSearch, WebFetch | a file; it cannot run anything |
+| `stack-advisor` | Read, Grep, Glob, Write, WebSearch, WebFetch | its advice file; it cannot run anything |
+| `status-keeper` | Read, Grep, Glob, Bash, Edit, Write | a report file and corrections to the roadmap; it can run commands |
+| `token-optimizer` | Read, Grep, Glob, Bash, Write | its report file; it can run commands |
 | board roles | Read, Grep, Glob, WebSearch, WebFetch | its case in its hand-back message |
 
 A role without Write returns its findings in the hand-back, and the controller saves them to the
