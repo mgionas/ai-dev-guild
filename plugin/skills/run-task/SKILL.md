@@ -42,7 +42,10 @@ The task: $ARGUMENTS
    resumed where you can. It does not reopen the review. New
    non-blocking points go to the carried list. If the second re-check confirms every fix, stopping is the default: say so in the merge report, and
    the owner can still say "continue".
-9. **Strict local check.** Run the `local-ci` skill on the final head, once. First write down
+9. **Strict local check.** Run the `local-ci` skill on the final head, once. When several finished
+   tasks go into one pull request, run it on the set's head as it stands when the check starts and
+   freeze it: a task that finishes meanwhile joins the next set, and a failed check is fixed and
+   the full check re-run before the pull request. First write down
    what the change can reach and which steps cover it; use `--full` for a merge no remote CI
    checks. Paste which steps ran and which were skipped, and why. With no local check set up yet,
    run the commands in the project's `AGENTS.md` in the order CI runs them, and say in the report
@@ -51,7 +54,7 @@ The task: $ARGUMENTS
     merge locally (`git merge --no-ff task/<id>`) when it has none. Then update the pages the
     project lists under `## Pages` in its `AGENTS.md` (the roadmap and QA board by the
     `progress-boards` skill, the system map by the `system-map` skill) in the same turn, and no
-    others. Then run the `status-keeper` agent with the steps still running, so the roadmap matches
+    others. Then run the `status-keeper` agent with the steps still running and the open questions for the owner (even "none"), so the roadmap matches
     git. Pass each report or message for the owner through the `plain-report` skill before
     sending; the builder and fixer have only its claim-and-evidence rules in their role files.
     Then remove the merged worktree (see Keep storage healthy).
@@ -151,8 +154,11 @@ Put these in every brief, because they were each learned the hard way:
   with `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <base>`, where `<base>` is the commit
   before the task's first change. If it fixes forward, or the section is missing, add new commits
   and never rewrite history. Say which rule applies in every brief.
-- A build that changes routes, contracts or background jobs runs the integration tests of the
-  parts it changed once before its report; fixers stay with the covering tests.
+- Builders and fixers run the covering tests while they work, then the whole unit step of every
+  package they changed, once, before they hand back. Integration, end-to-end and the other heavy
+  steps run once, in the strict local check. The one exception is a heavy step the brief names
+  for a change to routes, contracts or background jobs (its integration tests): the builder runs
+  it once before its report, and a fixer does not repeat it.
 - Before any heavy run (a full suite, integration, end-to-end or mutation tests), write down which
   parts the change can reach and which steps cover them. Never two heavy runs at once on a shared
   machine: with several to do, run them one after another yourself rather than letting each agent

@@ -1,6 +1,6 @@
 ---
 name: roadmap
-description: "Build a roadmap anyone can follow from a spec, plan or idea — milestones that each deliver something a user can see, one step per task with a stage (planned, building, review, fixing, merged, or paused), what waits on the owner, and what comes later with what is done now to keep room for it. Use at the start of a project or a new phase; the progress-boards skill keeps it current."
+description: "Build a roadmap anyone can follow from a spec, plan or idea — milestones that each deliver something a user can see, one step per task with a stage (planned, building, review, fixing, merged, or paused), a live \"right now\" view of what is being worked on, what waits on the owner and what is paused, and what comes later with what is done now to keep room for it. Use at the start of a project or a new phase; the progress-boards skill keeps it current."
 argument-hint: "[spec or plan path]"
 ---
 
@@ -39,6 +39,8 @@ Updated <date>: <one sentence on where things stand>
 
 ### M1 <milestone> — <done | active | planned> (<merged>/<total> steps)
 
+Right now (active only): <working | waiting on you (`you` on the page) | paused> — <one line: what, or why>
+
 | Step | Stage | Plan task | Note |
 
 ## Next
@@ -59,11 +61,15 @@ Copy it, replace `{{PROJECT}}` (twice) and `{{PHASE}}` (once), and change nothin
 tokens, fonts, lanes, labels or script. The design is the house design for every published page,
 written out in `page-design.md` in the `progress-boards` skill's folder. The page is:
 
-- a header: eyebrow `<PHASE> · delivery roadmap`, the title `<Project> Roadmap`, a one-line
-  headline of where things stand, and the "Last updated" date;
+- a header: eyebrow `<PHASE> · delivery roadmap`, the title `<Project> Roadmap` and the "Last
+  updated" date;
+- **Right now**: three cards, Working now, Waiting on you and Paused, each listing the in-progress
+  milestones in that live state with a one-line note;
 - a **milestone track**: one card per milestone with its code, name, status pill and a progress
-  bar ("3 of 7 items done"); clicking a card filters the board to it;
-- a legend: done, in progress, planned, pending, and "needs you";
+  bar ("3 of 7 items done"); an in-progress milestone also shows its live state (a pulsing dot for
+  working, a red "!" for waiting on you, pause bars for paused, each with its words, and a border
+  in the same colour); clicking a card filters the board to it;
+- a legend: done, in progress, planned, pending, "needs you" and the three live states;
 - a **four-lane board** (Completed, In progress, Planned, Pending & backlog) of work items, each
   with a note, its milestone and reference tags, and a red "needs you" mark when it waits on the
   owner; an item with subtasks shows a progress bar and a four-step strip per subtask
@@ -84,9 +90,26 @@ It reads its rows one of two ways, so it works for every user:
 
 | Collection / doc | Fields |
 | --- | --- |
-| `meta/info` (embedded: `meta`, one row with `id: "info"`) | `headline`, `updated` (YYYY-MM-DD) |
-| `milestones` | `code`, `name`, `status` (`done` · `active` · `planned` · `pending`), `order`, optional `summary` (shown when the milestone has no items) |
+| `meta/info` (embedded: `meta`, one row with `id: "info"`) | `updated` (YYYY-MM-DD) |
+| `milestones` | `code`, `name`, `status` (`done` · `active` · `planned` · `pending`), `order`, optional `summary` (shown when the milestone has no items), and for an `active` milestone `now` (`working` · `you` · `paused`) with `nowNote` (one line: what is happening, or why it waits) |
 | `items` | `title`, `note`, `milestone` (a milestone's id, or none for backlog), `status` (same four), `order`, `ref` (e.g. `Task 3`, `Later`), `needsOwner` (true when it waits on the owner), optional `subtasks`: `[{title, ref, stage, note}]` with `stage` one of `planned` · `building` · `review` · `fixing` · `done` · `waiting` |
+
+`status` says how far a milestone has come; `now` says what is happening to it at this moment, and
+they are kept apart on purpose. A milestone stays `active` while nobody is on it, so `now` is the
+only thing that tells "an agent is on it" from "it is parked":
+
+- `working`: an agent is on it right now.
+- `you`: it waits on the owner (an open question or action).
+- `paused`: nobody is on it and nothing is asked of the owner.
+
+Only an `active` milestone carries `now`; the page ignores it on any other status, and an `active`
+milestone with no valid `now` is counted as "no live state set" rather than shown as working. A
+milestone that is reopened goes back to `active`: its status never stays `done` while work on it is
+open.
+
+The word "paused" is used three ways: a step's stage `paused` (stalled for 2 days; `waiting` on the
+page), a milestone's `now` of `paused` (nobody on it, set at once), and "pending" in the legend (a
+status for waiting or later work). They are separate.
 
 One item per plan task; the owner's open actions are items with `needsOwner: true`; the "Later"
 table becomes pending items with `ref: "Later"`.
@@ -94,6 +117,8 @@ table becomes pending items with `ref: "Later"`.
 ## 4. Keep it alive
 
 Every merge, stage change or progress report updates the roadmap in the same turn: the step's
-stage, the milestone's count and status, and the "Updated" line. The `status-keeper` agent checks
+stage, the milestone's count and status, and the "Updated" line. The live state (`now`) changes
+more often than anything else: set it at every agent start, every agent hand-back and every owner
+answer. The `status-keeper` agent checks
 it against git after every merge and once a day (`progress-boards`). A progress report without a
 roadmap update is incomplete. Plain language only, no task jargon, no personal data.

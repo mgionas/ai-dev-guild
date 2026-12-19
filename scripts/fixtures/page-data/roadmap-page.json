@@ -1,9 +1,12 @@
 {
-  "meta": [{ "id": "info", "headline": "Milestone one is built; two is in review.", "updated": "2026-01-15" }],
+  "meta": [{ "id": "info", "updated": "2026-01-15" }],
   "milestones": [
     { "id": "m1", "code": "M1", "name": "First release", "status": "done", "order": 1 },
-    { "id": "m2", "code": "M2", "name": "Second release", "status": "active", "order": 2 },
-    { "id": "m3", "code": "M3", "name": "Later", "status": "planned", "order": 3, "summary": "Not yet broken into steps." }
+    { "id": "m2", "code": "M2", "name": "Second release", "status": "active", "order": 2, "now": "working", "nowNote": "Order detail is in review." },
+    { "id": "m3", "code": "M3", "name": "Later", "status": "planned", "order": 3, "summary": "Not yet broken into steps." },
+    { "id": "m4", "code": "M4", "name": "Third release", "status": "active", "order": 4, "now": "you", "nowNote": "Waiting on a choice of sign-in options." },
+    { "id": "m5", "code": "M5", "name": "Fourth release", "status": "active", "order": 5, "now": "paused", "nowNote": "Nobody on it since the last merge." },
+    { "id": "m6", "code": "M6", "name": "Fifth release", "status": "active", "order": 6, "now": "sideways" }
   ],
   "items": [
     { "id": "i1", "milestone": "m1", "title": "Sign-in", "status": "done", "order": 1 },

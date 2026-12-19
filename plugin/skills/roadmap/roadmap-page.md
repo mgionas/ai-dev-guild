@@ -67,16 +67,40 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 header { display: grid; gap: 6px; }
 .eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 h1 { margin: 0; font-size: clamp(26px, 4vw, 34px); font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
-.lede { margin: 0; color: var(--muted); max-width: 68ch; }
-.now { margin: 0; max-width: 72ch; font-size: 16px; }
+.msg { margin: 0; max-width: 72ch; font-size: 15px; color: var(--muted); }
+.msg:empty { display: none; }
 .stamp { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
 h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 section { display: grid; gap: 12px; }
 .track { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
 .ms { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
-.ms:hover { border-color: var(--muted); }
 .ms:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ms[data-now="working"] { border-color: var(--active); }
+.ms[data-now="you"] { border-color: var(--you); }
+.ms[data-now="paused"] { border-color: var(--pending); }
+.ms:hover { border-color: var(--muted); }
 .ms[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ms-now { display: flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: 11px; font-weight: 500; }
+.ms-now[data-now="working"] { color: var(--active); }
+.ms-now[data-now="you"] { color: var(--you); }
+.ms-now[data-now="paused"] { color: var(--pending); }
+.ico { flex: none; width: 14px; height: 14px; display: inline-grid; place-items: center; position: relative; }
+.ico-working::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--active); }
+.ico-working::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--active); opacity: 0; }
+.ico-you { width: 15px; height: 15px; border-radius: 50%; background: var(--you); color: var(--surface); font-family: var(--f-mono); font-size: 11px; font-weight: 700; line-height: 1; }
+.ico-paused { grid-auto-flow: column; gap: 2px; place-content: center; }
+.ico-paused::before, .ico-paused::after { content: ""; width: 3px; height: 10px; border-radius: 1px; background: var(--pending); }
+.rightnow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rn { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.rn[data-now="working"] { border-top: 3px solid var(--active); }
+.rn[data-now="you"] { border-top: 3px solid var(--you); }
+.rn[data-now="paused"] { border-top: 3px solid var(--pending); }
+.rn-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14.5px; }
+.rn-head .n { margin-left: auto; font-family: var(--f-mono); font-size: 12px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rn-item { display: grid; gap: 1px; min-width: 0; }
+.rn-name { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.rn-note { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .ms-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .code { font-family: var(--f-mono); font-size: 12px; font-weight: 500; }
 .ms-name { font-weight: 600; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
@@ -128,17 +152,32 @@ section { display: grid; gap: 12px; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); }
 .legend span { display: inline-flex; gap: 6px; align-items: center; }
 @media (max-width: 1020px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 620px) { .board { grid-template-columns: minmax(0, 1fr); } .wrap { padding-block: 20px 40px; } }
-@media (prefers-reduced-motion: no-preference) { .card, .ms { transition: border-color .15s; } }
+@media (max-width: 620px) {
+  .board, .rightnow { grid-template-columns: minmax(0, 1fr); }
+  .wrap { padding-block: 20px 40px; }
+  .filterline button, .subs > summary { padding-block: 13px; }
+  .filterline button { padding-inline: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card, .ms { transition: border-color .15s; }
+  .ico-working::after { animation: pulse 1.8s ease-out infinite; }
+  @keyframes pulse { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(1.5); opacity: 0; } }
+}
 </style>
 
 <div class="wrap">
   <header>
     <div class="eyebrow">{{PHASE}} · delivery roadmap</div>
     <h1>{{PROJECT}} Roadmap</h1>
-    <p class="now" id="now">Loading the latest status…</p>
     <div class="stamp" id="stamp"></div>
+    <p class="msg" id="msg" role="status">Loading the latest status…</p>
   </header>
+
+  <section aria-labelledby="rn-h">
+    <h2 id="rn-h">Right now</h2>
+    <div class="rightnow" id="rightnow"></div>
+    <div class="msg" id="rn-missing"></div>
+  </section>
 
   <section aria-labelledby="ms-h">
     <h2 id="ms-h">Milestones</h2>
@@ -149,6 +188,9 @@ section { display: grid; gap: 12px; }
       <span><b class="pill s-planned">planned</b> designed, not started</span>
       <span><b class="pill s-pending">pending</b> waiting on something, or later</span>
       <span><b class="youtag">needs you</b> waiting for your decision or action</span>
+      <span><i class="ico ico-working" aria-hidden="true"></i> working: an agent is on it now</span>
+      <span><i class="ico ico-you" aria-hidden="true">!</i> waiting on you: a question or action is open</span>
+      <span><i class="ico ico-paused" aria-hidden="true"></i> paused: nobody on it, nothing asked of you</span>
       <span>Tasks move through four steps: built → reviewed → fixed → merged</span>
     </div>
   </section>
@@ -182,6 +224,16 @@ function el(tag, cls, text) {
 }
 function laneOf(s) { return STATUS_LABEL.has(s) ? s : "pending"; }
 
+// What is happening at this moment, for in-progress milestones only. It is separate from the status:
+// a milestone stays "in progress" while nobody is on it. Anything unrecognized counts as not set, never as working.
+const NOW = new Map([
+  ["working", { label: "working", card: "Working now", empty: "No agent is working right now." }],
+  ["you", { label: "waiting on you", card: "Waiting on you", empty: "Nothing waits on you." }],
+  ["paused", { label: "paused", card: "Paused", empty: "Nothing is paused." }],
+]);
+function nowOf(m) { return m && m.status === "active" && NOW.has(m.now) ? m.now : null; }
+function nowIcon(k) { const i = el("i", "ico ico-" + k); i.setAttribute("aria-hidden", "true"); if (k === "you") i.textContent = "!"; return i; }
+
 // A subtask's stage says how far along the four steps (built, reviewed, fixed, merged) it is.
 const STAGES = new Map([
   ["done", { steps: 4, lane: "done", label: "merged" }],
@@ -205,12 +257,41 @@ function unitsOf(i) {
 function bar(pct) { const b = el("div", "bar"); const f = el("i"); f.style.width = Math.max(0, Math.min(100, Math.round(pct))) + "%"; b.append(f); return b; }
 
 function renderHeader() {
-  const now = document.getElementById("now");
+  const msg = document.getElementById("msg");
   const stamp = document.getElementById("stamp");
-  if (failMessage) { now.textContent = failMessage; stamp.textContent = ""; return; }
-  if (!loaded) { if (timedOut) now.textContent = "Still waiting for the roadmap data. It appears as soon as the connection answers."; return; }
-  now.textContent = (meta && meta.headline) || "No status has been written yet.";
+  if (failMessage) { msg.textContent = failMessage; stamp.textContent = ""; return; }
+  if (!loaded) { msg.textContent = timedOut ? "Still waiting for the roadmap data. It appears as soon as the connection answers." : "Loading the latest status…"; return; }
+  msg.textContent = "";
   stamp.textContent = meta && meta.updated ? "Last updated " + meta.updated : "";
+}
+
+function renderRightNow() {
+  const box = document.getElementById("rightnow");
+  const missing = document.getElementById("rn-missing");
+  box.replaceChildren();
+  missing.textContent = "";
+  const active = milestones.filter(m => m.status === "active");
+  for (const [k, v] of NOW) {
+    const list = active.filter(m => nowOf(m) === k);
+    const card = el("article", "rn"); card.dataset.now = k;
+    const head = el("div", "rn-head");
+    head.append(nowIcon(k), el("span", null, v.card), el("span", "n", list.length));
+    card.append(head);
+    if (!list.length) card.append(el("div", "empty", loaded ? v.empty : "Loading…"));
+    else {
+      const ul = el("ul", "rn-list");
+      for (const m of list) {
+        const li = el("li", "rn-item");
+        li.append(el("span", "rn-name", (m.code ? m.code + " · " : "") + (m.name || "")));
+        if (m.nowNote) li.append(el("span", "rn-note", m.nowNote));
+        ul.append(li);
+      }
+      card.append(ul);
+    }
+    box.append(card);
+  }
+  const unset = loaded ? active.filter(m => !nowOf(m)).length : 0;
+  if (unset) missing.textContent = unset + " in-progress milestone" + (unset === 1 ? " has" : "s have") + " no live state set yet, so " + (unset === 1 ? "it appears" : "they appear") + " in none of these cards.";
 }
 
 function renderTrack() {
@@ -224,10 +305,17 @@ function renderTrack() {
     for (const i of own) { const u = unitsOf(i); done += u.done; total += u.total; }
     const b = el("button", "ms");
     b.type = "button";
+    const nk = nowOf(m);
+    if (nk) b.dataset.now = nk;
     b.setAttribute("aria-pressed", String(filter === m.id));
     const top = el("div", "ms-top");
     top.append(el("span", "code", m.code || m.id), el("span", "pill s-" + laneOf(m.status), STATUS_LABEL.get(laneOf(m.status))));
     b.append(top, el("div", "ms-name", m.name || ""));
+    if (nk) {
+      const line = el("div", "ms-now"); line.dataset.now = nk;
+      line.append(nowIcon(nk), el("span", null, NOW.get(nk).label));
+      b.append(line);
+    }
     if (own.length) {
       b.append(bar(done / total * 100), el("div", "ms-foot", done + " of " + total + (hasSubs ? " tasks done" : " items done")));
     } else if (m.summary) {
@@ -302,7 +390,7 @@ function renderBoard() {
   }
 }
 
-function renderAll() { renderHeader(); renderTrack(); renderBoard(); }
+function renderAll() { renderHeader(); renderRightNow(); renderTrack(); renderBoard(); }
 
 // Rows are read one of two ways. Mode 1: the artifact database, when this view can run it.
 // Mode 2: the JSON block in the page (a plain file, or a view without the database).

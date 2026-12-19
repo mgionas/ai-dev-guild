@@ -13,11 +13,16 @@ A good brief:
   and what it must not touch.
 - **Names the acceptance criteria** as checks someone else could run.
 - **Names the covering tests**: which existing test files cover this area, and where new tests go.
+  The agent runs them while it works, then the whole unit step of each package it changed, once,
+  before it hands back.
 - **Names the repo's guard tests**: the checks that catch rule breaks the agent will not think of
   (boundary rules, protected files, a docs index, a system map). An agent cannot run a check it
   does not know exists.
 - **Names the heavy steps the change needs**: which integration, end-to-end or full-suite steps
-  the change can reach, and why; or none, and why. The agent then runs those and no others.
+  the change can reach, and why; or none, and why. The unit step of a changed package is not one
+  of them. Name the integration tests only for a change to routes, contracts or background jobs:
+  the builder runs those once before its report. Every other heavy step waits for the strict
+  local check.
 - **Names the framework features the task must use**, or none: for example the framework's link,
   layout, loading and error files, image and form components. The agent reads the installed
   version's docs for them first.

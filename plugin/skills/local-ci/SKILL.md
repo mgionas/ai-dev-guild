@@ -131,8 +131,11 @@ defects.
   line is missing, the run did not finish.
 - **A retry only for tests the branch did not touch.** When a step fails solely on test files the
   branch never changed, run just those files once more. If they pass, mark the step
-  `PASS-on-retry`, list them as flaky, and open a task for each. If any failing file was changed by
-  the branch, retry nothing. Retry nothing either when any other failure is in the log (an
+  `PASS-on-retry`, list them as flaky, and send each to a fixer the same day: a flaky test is fixed
+  when it shows, not carried as a row or an open task for later (see ["A flaky test carried
+  instead of fixed"](https://github.com/mgionas/ai-dev-guild/blob/main/docs/mistakes.md)). The usual fix waits for the control's real state (a find-by
+  query, or a wait until the control is enabled), never a longer timeout. If any failing file was
+  changed by the branch, retry nothing. Retry nothing either when any other failure is in the log (an
   unhandled error, or a failed package that names no test file), or when the base is HEAD itself.
   Under a monorepo build tool the runner prints each path relative to its package, so retry inside
   that package, and judge "touched" by the path from the repository root; when the package or its
@@ -140,7 +143,11 @@ defects.
 
 ## Running it
 
-Run it once, on the final commit of the task, after the fix rounds are over. Never run two heavy
+Run it once, on the final commit of the task, after the fix rounds are over. When several finished
+tasks go into one pull request, the check runs on the set's head, and that head is frozen when the
+check starts: a task that finishes while it runs joins the next set. Without the freeze, every
+newcomer is a new head and the check starts over. One set per pull request stays; if the check
+fails, fix it and run the full check again before the pull request. Never run two heavy
 suites at once on a shared machine, even in different checkouts: they compete for the same cores,
 and a database or container they share turns that into failures. Check what is already running
 before you start. If a run is killed with exit code 143, check whether some agent ran `pkill -f`

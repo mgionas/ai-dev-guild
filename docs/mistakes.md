@@ -27,7 +27,8 @@ with an example is far less likely to come back.
 [Believing the label instead of the artifact](#believing-the-label-instead-of-the-artifact) ·
 [CI is a smaller machine](#ci-is-a-smaller-machine) ·
 [Raising a timeout to hide a starved machine](#raising-a-timeout-to-hide-a-starved-machine) ·
-[A timed-out scan that keeps running](#a-timed-out-scan-that-keeps-running)
+[A timed-out scan that keeps running](#a-timed-out-scan-that-keeps-running) ·
+[A flaky test carried instead of fixed](#a-flaky-test-carried-instead-of-fixed)
 
 **In the way agents work:**
 [Editing the decision to match the code](#editing-the-decision-to-match-the-code) ·
@@ -374,6 +375,28 @@ axe object per document.
 **Fix:** make the helper wait for an earlier scan to finish before it starts one, and run one scan
 per test. Give a slow file a longer limit in that file only, never globally, which would hide every
 slow test, and only after the check in the entry above shows the machine is not starved.
+
+## A flaky test carried instead of fixed
+
+```js
+render(<Form />);
+fireEvent.click(screen.getByText("Save"));   // fires at once; the button is still disabled while the form validates
+expect(await screen.findByText("Saved")).toBeVisible();   // passes only when validation is quick
+```
+
+A set of finished tasks went through the strict check nine times, about two hours, before one run
+passed. Three of the failures were flaky tests that had been seen before. Each had been written
+down as "flaky, open task" and left for later. A flaky test that passes its retry costs nothing; it
+cost a full check each time it failed its retry too, or stood beside a real failure, where nothing
+is retried. A retry tells flaky from broken; it does not make the test sound.
+
+**Fix:** keep the single retry and the `PASS-on-retry` label, and send each flaky test to a fixer
+the same day it shows. The usual cause is a test that acts before the page is ready. Wait for the
+control's real state (a find-by query, or a wait until the control is enabled), never a longer
+timeout, which only makes the slow run slower. A flaky test on a carried list is a failure waiting
+for the next set. Related: keep the checked set's head frozen while its strict check runs, so
+tasks that finish meanwhile do not restart it (the [`local-ci`](../plugin/skills/local-ci/SKILL.md)
+skill).
 
 ## Editing the decision to match the code
 

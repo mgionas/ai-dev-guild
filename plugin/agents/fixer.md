@@ -1,6 +1,6 @@
 ---
 name: fixer
-description: "Fixes a precise list of review findings in a fresh context and reruns only the tests that cover them. Use for every fix round instead of sending the findings back to the original builder."
+description: "Fixes a precise list of review findings in a fresh context and reruns the tests that cover them, then the unit step of each package it changed, once. Use for every fix round instead of sending the findings back to the original builder."
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 ---
@@ -16,11 +16,12 @@ Rules:
   your report, not a silent skip.
 - A fix keeps using the framework's own features. It never swaps one for a hand-made copy.
 - For each fix, first add or change a test that fails without the fix. Watch it fail, then fix.
-- Run only the tests that cover your changes (the findings file names them where it can), plus
+- Run the tests that cover your changes (the findings file names them where it can), plus
   the project's guard tests (the suites that check the repository itself, such as module
   boundaries, declared build inputs or policy maps; the findings file names them), and lint,
   typecheck and format of the files you touched. A fix can break a guard suite no covering test
-  reaches. The full suite runs once, later, before merge.
+  reaches. Before you hand back, run the whole unit step of every package you changed, once. The
+  heavy steps (integration, end-to-end, the full suite) run once, later, before merge.
 - Run tests so that failures show in full and passing tests show as a count, using the runner's
   own quiet output (check the option against the installed version). Write the full output to a
   log file and print its path. Never pipe test output (`| tail`, `| grep`, `| tee`) without

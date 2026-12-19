@@ -80,6 +80,10 @@ Four states and one flag. Pages with other words map onto them; they do not add 
 An unknown value from the data gets the cautious colour, never the good one: the roadmap treats an
 unknown status as pending, and the analysis page shows an unknown tag as a gap.
 
+The roadmap's live state reuses three of these colours with a mark each, never colour alone:
+working is `--active` with a pulsing dot (still when motion is reduced), waiting on you is `--you`
+with a "!" in a circle, paused is `--pending` with two bars.
+
 ## Components
 
 - **Pill**: mono 11px, padding `1px 7px`, fully rounded, `white-space: nowrap`, status colour on
