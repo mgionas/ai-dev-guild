@@ -1,5 +1,5 @@
 {
-  "description": "ai-dev-guild guard hooks: refuse edits to protected paths, pattern kills, skipped git hooks and reads or sends of secret files, ask before a kill by process number, run the project's own after-edit command if it has one, and list Node processes an agent leaves running when it stops.",
+  "description": "ai-dev-guild guard hooks: refuse edits to protected paths, pattern kills, skipped git hooks, `git add -N` and reads or sends of secret files, ask before a kill by process number or a sweeping `git add` or `git commit -a`, run the project's own after-edit command if it has one, and list Node processes an agent leaves running when it stops.",
   "hooks": {
     "PreToolUse": [
       {

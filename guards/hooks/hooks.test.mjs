@@ -987,7 +987,7 @@ test('bash-guard lets everyday commands with $\'…\', redirects and substitutio
     "tr $'\\n' ' '",
     "read -d $'\\0' x",
     'git commit -m "fix: handle pgrep and kill words"',
-    'git commit -am "update docs"',
+    'git commit -m "update docs"',
     'ls -la > out.txt 2>&1',
     'make 2>&1 | tee build.log',
     'npm test &> test.log',
@@ -1188,6 +1188,62 @@ test('bash-guard asks when git commit or push runs with pre-commit SKIP set', ()
   expectBash(dir, 'block', ['SKIP=eslint git commit --no-verify -m x']);
 });
 
+test('bash-guard refuses git add -N and asks before a sweeping add or commit', () => {
+  const dir = project();
+  expectBash(dir, 'block', [
+    'git add -N .',
+    'git add -N src',
+    'git add --intent-to-add .',
+    'git add --intent-to-add=true src',
+    'git add -AN',
+    'git add -NA',
+    'git add -vN src',
+    'git -C app add -N .',
+    'cd app && git add -N .',
+    "bash -c 'git add -N .'",
+  ]);
+  expectBash(dir, 'ask', [
+    'git add .',
+    'git add -- .',
+    'git add -v .',
+    'git add -A',
+    'git add --all',
+    'git add -An',
+    'git add -Av',
+    'git -C app add .',
+    'git commit -a -m x',
+    'git commit -am x',
+    'git commit -am "x"',
+    'git commit --all -m x',
+    'git commit -m x -a',
+    'git commit -m x --all',
+    'git add . && git commit -m x',
+    "bash -c 'git add -A'",
+  ]);
+  expectBash(dir, 'allow', [
+    'git add src/app.ts',
+    'git add ./src',
+    'git add src .gitignore',
+    'git add ./.',
+    'git add -n .nothing',
+    'git add -u',
+    'git add -p',
+    'git add -n src',
+    'git commit -m x',
+    'git commit -m "-a"',
+    'git commit -m -a',
+    'git commit -ma',
+    'git commit --message=-a',
+    'git commit --amend --no-edit',
+    'git commit -m x -- src/app.ts',
+    'git status .',
+    'echo git add .',
+    'git commit -m "git add ."',
+  ]);
+  // A refusal wins over the question.
+  expectBash(dir, 'block', ['git add -A -N', 'git add -N . && git commit -a -m x']);
+});
+
 test('bash-guard refuses an interpreter one-liner that names a secret file', () => {
   const dir = project();
   expectBash(dir, 'block', [
@@ -1294,7 +1350,7 @@ test('bash-guard lets the everyday commands near these rules through', () => {
   const dir = project();
   expectBash(dir, 'allow', [
     'git commit -m x',
-    'git commit -am "fix: stop skipping --no-verify"',
+    'git commit -m "fix: stop skipping --no-verify"',
     'git push origin feature',
     'git config user.name x',
     'cat .husky/pre-commit',

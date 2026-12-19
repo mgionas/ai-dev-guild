@@ -16,6 +16,8 @@
  *    nothing). One command does not say which processes this agent started, so a number, a
  *    variable or a substitution (`kill $PID`, `kill $(lsof -ti :3000)`, `xargs kill`) may name
  *    someone else's. A refusal always wins over the question.
+ * 5b. Refused: `git add -N` (`--intent-to-add`). Asked: `git add .`, `git add -A` (`--all`) and
+ *    `git commit -a` (`--all`). Commit by path instead.
  * 6. Asked, not refused: a shell that runs a script from its input when that input is not a
  *    heredoc, a here-string or a file (`curl … | bash`, `echo … | sh -s`): the hook cannot see what
  *    the pipe sends. The same for a `-c` string or here-string built from an expansion
@@ -204,6 +206,72 @@ export function skipsNamedHooks(command) {
   return null;
 }
 
+// The git subcommand of a command's words: the first word that is not an option or the value of
+// `-c` / `-C`.
+const gitSub = (words) => words.findIndex((w, i) => i > 0 && !w.startsWith('-') && words[i - 1] !== '-c' && words[i - 1] !== '-C');
+
+// `git commit` short options that take a value, so the letters after one are its text (`-am` is
+// `-a -m`, `-ma` is `-m a`), and the long ones that take the next word.
+const COMMIT_VALUE_LETTERS = 'mFCct';
+const COMMIT_VALUE_OPTIONS = new Set(['--message', '--file', '--reuse-message', '--reedit-message', '--template', '--author', '--date']);
+
+/**
+ * Why a `git add` or `git commit` stages more than the agent named, as `{ refuse, ask }` (each a
+ * text or null). `git add -N` (`--intent-to-add`) marks every untracked file it names as added
+ * with no content, and with `.` that was two hundred files an agent never meant to track:
+ * refused. `git add .`, `git add -A` (`--all`) and `git commit -a` (`--all`) sweep up whatever is
+ * in the folder, which another agent's work or a build output may be: asked about, since in an
+ * agent's own worktree they are sometimes right. `git add ./src` and `git add src` name their
+ * paths and pass. Short options are read as git does, in clusters (`-An`, `-am`); `-N` is
+ * intent-to-add and `-n` only a dry run.
+ */
+export function riskyStaging(command) {
+  const result = { refuse: null, ask: null };
+  for (const { words } of commandParts(command)) {
+    if (words[0] !== 'git') continue;
+    const at = gitSub(words);
+    const sub = words[at];
+    if (sub !== 'add' && sub !== 'commit') continue;
+    let all = false;
+    let dot = false;
+    let intent = false;
+    let skip = false;
+    let options = true;
+    for (const w of words.slice(at + 1)) {
+      if (skip) {
+        skip = false;
+        continue;
+      }
+      if (!options || !w.startsWith('-') || w === '-') {
+        if (sub === 'add' && w === '.') dot = true;
+        continue;
+      }
+      if (w === '--') {
+        options = false;
+      } else if (w.startsWith('--')) {
+        const name = w.split('=')[0];
+        if (sub === 'add' && name.length >= '--inten'.length && '--intent-to-add'.startsWith(name)) intent = true;
+        if (name.length >= '--al'.length && '--all'.startsWith(name)) all = true;
+        if (sub === 'commit' && COMMIT_VALUE_OPTIONS.has(name) && !w.includes('=')) skip = true;
+      } else {
+        for (const [i, letter] of [...w.slice(1)].entries()) {
+          if (sub === 'add' && letter === 'N') intent = true;
+          if (sub === 'add' && letter === 'A') all = true;
+          if (sub === 'commit' && letter === 'a') all = true;
+          if (sub === 'commit' && COMMIT_VALUE_LETTERS.includes(letter)) {
+            skip = i === w.length - 2;
+            break;
+          }
+        }
+      }
+    }
+    if (intent) result.refuse ??= 'git add -N (--intent-to-add) marks every untracked file it names as added, empty';
+    if (dot) result.ask ??= '`git add .` stages everything in the folder';
+    if (all) result.ask ??= sub === 'add' ? '`git add -A` stages everything in the repository' : '`git commit -a` stages every changed file';
+  }
+  return result;
+}
+
 // Signal 0 by each name a shell accepts for it: a number of zeros, bash's `EXIT`, zsh's `SIG0`.
 const SIGNAL_ZERO = /^(0+|exit|sig0)$/i;
 
@@ -293,6 +361,8 @@ function judge(command, projectDir) {
     }
     const skip = skipsHooks(script);
     if (skip) block(`${skip} skips git hooks. Hooks are never skipped: fix what the hook reports instead.`);
+    const staging = riskyStaging(script);
+    if (staging.refuse) block(`${staging.refuse}. Commit by path: \`git add <path>\` for each file, or \`git commit -m "…" -- <paths>\`.`);
     for (const target of writeTargets(script)) {
       const rel = target.replace(/^\.\//, '');
       const rule = protectingRule(rel, rules);
@@ -306,6 +376,8 @@ function judge(command, projectDir) {
     if (hook) ask(`${hook}. Hooks are the project's check: allow it only if the user asked for this change.`);
     const skipped = skipsNamedHooks(script);
     if (skipped) ask(`${skipped}. Allow it only if skipping those hooks is what the user asked for.`);
+    const staging = riskyStaging(script);
+    if (staging.ask) ask(`${staging.ask}, which may sweep in files that are not this task's. Commit by path (\`git commit -m "…" -- <paths>\`); allow it only in your own worktree, when you know every changed file is yours.`);
     const envFile = secretViaEnvFile(script);
     if (envFile) ask(`${envFile}. Allow it only if the program does not print the file's values.`);
     const variable = secretViaVariable(script);
