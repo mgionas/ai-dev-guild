@@ -1283,6 +1283,8 @@ test('bash-guard refuses git add -N and asks before a sweeping add or commit', (
     'git -c user.name=x commit -am y',
     'git add . && git commit -m x',
     "bash -c 'git add -A'",
+    'git add -A $(git diff --name-only)',
+    'git add -A $()',
   ]);
   expectBash(dir, 'allow', [
     'git add src/app.ts',
@@ -1292,7 +1294,6 @@ test('bash-guard refuses git add -N and asks before a sweeping add or commit', (
     // A path from a command substitution is a list the hook cannot see, not the whole tree.
     'git add $(git diff --name-only)',
     'git add `git diff --name-only`',
-    'git add -A $(git diff --name-only)',
     // `..` names a file below the parent folder.
     'git add ../shared/x.ts',
     'git add ../../shared',

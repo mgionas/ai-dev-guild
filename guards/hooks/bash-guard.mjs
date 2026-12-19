@@ -335,7 +335,8 @@ export function riskyStaging(command) {
     // With `-u` alone only tracked files are touched, whatever the path.
     if (update && !all) continue;
     if (paths.some(isSweep)) result.ask ??= '`git add .` stages everything in the folder';
-    else if (all && paths.length === 0) result.ask ??= '`git add -A` stages everything in the repository';
+    // A substitution may print nothing, and the shell then drops the word: `git add -A $(…)` can be a plain `git add -A`.
+    else if (all && paths.every((p) => p === SUBSTITUTION)) result.ask ??= '`git add -A` stages everything in the repository';
   }
   return result;
 }
