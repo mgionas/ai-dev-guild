@@ -38,7 +38,8 @@ gets read and screenshot tools only), and dispatch those project copies (`design
 3. **Brief.** Write `.work/design/<id>/brief.md` with the [`write-brief`](../write-brief/SKILL.md)
    skill: the goal, the owner's words, which pages and frames, the glossary sections, what is
    decided, and the newest agreed frames to build from.
-4. **Draw.** Dispatch one fresh `designer` with the brief. It screenshots each frame and hands back
+4. **Draw.** Dispatch one fresh `designer` with the brief, and the canvas layout from the
+   `design-system` skill ("File organisation"). It screenshots each frame and hands back
    its record in `.work/design/<id>/frames.md`: the frames, with "opened from: …" for each, then
    **Proposals** and **Questions**.
 5. **Words.** Dispatch a fresh `copywriter` on the new frames. It changes text only and lists new

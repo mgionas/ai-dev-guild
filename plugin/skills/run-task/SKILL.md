@@ -24,7 +24,9 @@ The task: $ARGUMENTS
    from its own checkout afterwards.
 2. **Question sweep.** Give the task's plan text to `domain-guardian` and ask for the Gaps only.
    Put every product question into one decision batch (`decision-batch` skill) and ask the owner
-   once. The builder starts with the answers, not with the questions.
+   once. The builder starts with the answers, not with the questions. For every new table, ask
+   "what is unique per what" here, before its migration is written: a missing uniqueness rule is
+   a migration fix later.
 3. **Brief.** Write `.work/tasks/<id>/brief.md` with the `write-brief` skill. The brief is the
    builder's whole world: complete, with line ranges for any long document it must read.
 4. **Build.** Dispatch one fresh `builder` (or `db-migrations`) with the brief
@@ -50,14 +52,18 @@ The task: $ARGUMENTS
    checks. Paste which steps ran and which were skipped, and why. With no local check set up yet,
    run the commands in the project's `AGENTS.md` in the order CI runs them, and say in the report
    that this is what you did.
-10. **Merge** the task branch into main: open a pull request when the project has a remote, or
+10. **Merge** only when the task folder holds `findings-<n>.md` (or a one-line note that the panel
+    found nothing) and, if there were findings, `recheck-<n>.md`; with either missing, write the
+    reason down first. Merge the task branch into main: open a pull request when the project has a remote, or
     merge locally (`git merge --no-ff task/<id>`) when it has none. Then update the pages the
     project lists under `## Pages` in its `AGENTS.md` (the roadmap and QA board by the
     `progress-boards` skill, the system map by the `system-map` skill) in the same turn, and no
     others. Then run the `status-keeper` agent with the steps still running and the open questions for the owner (even "none"), so the roadmap matches
     git. Pass each report or message for the owner through the `plain-report` skill before
     sending; the builder and fixer have only its claim-and-evidence rules in their role files.
-    Then remove the merged worktree (see Keep storage healthy).
+    Then remove the merged worktree (see Keep storage healthy). At each hand-back, run
+    [`maxfleet`](../maxfleet/SKILL.md) when lanes are free, so every ready item starts, not only
+    the next step of this task.
 
 ## Controller checklist
 
@@ -69,12 +75,15 @@ Paste this into your plan and tick each line as you do it, not from memory:
 - [ ] Build (one fresh builder)
 - [ ] Read **Assumptions** first, then the rest of the report
 - [ ] Leftover processes checked and decided after each hand-back, stopped agent and heavy run (below)
+- [ ] [`maxfleet`](../maxfleet/SKILL.md) run at each hand-back when lanes are free
 - [ ] Choose the panel (`review-panel`); one combined reviewer only for docs-only changes, code
       always gets the panel (no second model or no human available: go ahead, say so in the merge report)
 - [ ] Reviewers get the diff, brief and rules, never the builder's reasoning or report first
 - [ ] Fix round (`fix-round`) with a fresh fixer
 - [ ] Confirm-only re-check
 - [ ] Local check (`local-ci`) on the final head
+- [ ] The task folder holds `findings-<n>.md` (or a note that the panel found nothing) and, if there
+      were findings, `recheck-<n>.md`; otherwise the reason is written down before the merge
 - [ ] Merge (pull request, or local merge with no remote)
 - [ ] Merged worktree removed and pruned, checks first (below)
 - [ ] The pages listed under `## Pages` updated in the same turn
@@ -119,7 +128,9 @@ Hundreds of merged agent worktrees, each with its dependencies and build output,
 
 ## Dispatching agents
 
-Dispatch each role as its own agent type, `ai-dev-guild:<role>`, so its tool list is enforced. If
+Dispatch each role as its own agent type, `ai-dev-guild:<role>`, so its tool list is enforced.
+What each role can hand back follows from its tools: see
+[What each role can deliver](../review-panel/SKILL.md#what-each-role-can-deliver). If
 that type is not available, dispatch a general-purpose agent instead. Put the role file's path in
 the prompt, with its `tools:` line as a hard rule: "you may use only these tools: <the list>".
 Tell the user that plugin agent types load only in a new session.

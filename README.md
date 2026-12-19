@@ -9,7 +9,7 @@
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-2ea44f"></a>
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757">
   <img alt="23 roles" src="https://img.shields.io/badge/roles-23-9a6700">
-  <img alt="23 skills" src="https://img.shields.io/badge/skills-23-9a6700">
+  <img alt="24 skills" src="https://img.shields.io/badge/skills-24-9a6700">
 </p>
 
 <p align="center">
@@ -146,7 +146,7 @@ Optional guard hooks (Node.js 22.5+): `/plugin install ai-dev-guild-guards@ai-de
 
 ### ⚙️ Skills
 
-`stack-advice` · `roadmap` · `analysis-page` · `flow-stats` · `project-map` · `token-review` · `run-task` · `write-brief` · `review-panel` · `fix-round` · `decision-batch` · `board` ·
+`stack-advice` · `roadmap` · `analysis-page` · `flow-stats` · `project-map` · `token-review` · `run-task` · `maxfleet` · `write-brief` · `review-panel` · `fix-round` · `decision-batch` · `board` ·
 `design-loop` · `design-system` · `design-review` · `research-review` · `empathy-map` · `plain-report` · `local-ci` · `local-environment` · `system-map` · `progress-boards` · `setup`
 
 ### 📚 In detail
@@ -186,6 +186,7 @@ high-stakes logic, the stack advisor, the board's chair, finance and legal seats
 | [`project-map`](plugin/skills/project-map/SKILL.md) | draw a page of the system and its folders, read from the code |
 | [`token-review`](plugin/skills/token-review/SKILL.md) | find where sessions spent tokens and how to spend fewer |
 | [`run-task`](plugin/skills/run-task/SKILL.md)               | run one task through the whole loop                       |
+| [`maxfleet`](plugin/skills/maxfleet/SKILL.md)               | at each hand-back, sort every candidate and start all that is ready |
 | [`write-brief`](plugin/skills/write-brief/SKILL.md)         | write a brief a fresh agent can work from alone           |
 | [`review-panel`](plugin/skills/review-panel/SKILL.md)       | choose reviewers by what the change touches               |
 | [`fix-round`](plugin/skills/fix-round/SKILL.md)             | fix findings with a fresh agent, then confirm once        |
@@ -213,6 +214,7 @@ are in [examples](examples/README.md), clearly marked and not loaded by the plug
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `guard-paths` | an edit to a file in `.claude/protected-paths` (default: `.env` files, not `.env.example`), symlinks included; asks before a hook file          |
 | `bash-guard`  | `pkill`, `killall`, `kill $(pgrep …)`; `--no-verify` (abbreviated too), `git commit -n`, `core.hooksPath`, `HUSKY=0`; a protected-file write    |
+|               | `git add -N` (`--intent-to-add`), which marks every untracked file it names as added, empty |
 |               | any command naming a secret file, except the few that do not read it (`ls`, `rm`, `touch`, `chmod`, `stat`, `test`, `echo`, `source .env`, …)   |
 |               | `core.hooksPath` set by `git config`, `--config-env`, `GIT_CONFIG_KEY_<n>` or `GIT_CONFIG_PARAMETERS` (unsetting or reading it is fine)         |
 |               | `node -e`, `python3 -c`, `ruby -e`, `perl -e`, `php -r`, `bun -e`, `deno eval`, or a heredoc fed to an interpreter, naming a secret file       |
@@ -225,6 +227,7 @@ are in [examples](examples/README.md), clearly marked and not loaded by the plug
 |               | asks: deleting, moving, writing or re-moding a git hook, hook manager file or `.git/config` (`rm .git/hooks/…`, `chmod -x .husky/…`, `lefthook.yml`) |
 |               | asks: `lefthook uninstall`, `pre-commit uninstall`, and `perl -pi` or `ruby -pi` on a hook file, as for `sed -i`                                |
 |               | asks: `git commit` or `git push` with pre-commit's `SKIP=` set; a variable set to a secret file name and then expanded, also by a nested shell (`F=.env; cat $F`, `F=.env bash -c 'cat $F'`) |
+|               | asks: `git add .` (and `./`, `*`, `:/`, `..`), `git add -A` (`--all`) with no path and `git commit -a` (`--all`), which may stage files that are not the task's; commit by path. `git add ./src`, `git add -A src` and a dry run (`-n`) pass |
 | `guard-reads` | the Read and Grep tools opening a secret file (`.env`, `.env.*` in any folder; not `.env.example`, `.env.sample`, `.env.template`)              |
 | `orphan-check` | an agent's stop, once, while a Node process in your project has lost its parent; it lists them so the agent stops each by number (`kill <pids>`, which `bash-guard` asks about) |
 | `after-edit`  | nothing by itself: it runs your executable `.claude/after-edit` on each edited file and sends any failure back to Claude                        |

@@ -9,6 +9,8 @@ owner should never be the first visual reviewer.
 1. **Take screenshots** of the built screen from the running app, with test accounts and seed
    data: each supported width (at least phone and desktop), light and dark, and every state you can
    reach (empty, loading, error, full, long text, no permission).
+   Include the narrowest width with long text: a long title, a long name and a long value in each
+   list row. Nothing may run outside its box or push a neighbour off the screen.
    Then click through it: change each tab, open and close each panel and dialog, follow each link
    inside the app, and use the browser's back button. Still screenshots cannot show a reload, so
    use the browser tool's script runner. Before each click, set a marker on `window` (for example

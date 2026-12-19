@@ -143,6 +143,16 @@ defects.
 
 ## Running it
 
+**Step 0: the fast guard tests.** Before the heavy steps, run the project's guard tests (file
+guards, the migration-order test, the docs index, the system-map check), which take seconds. If
+one fails, stop there and report it, unless the owner asked for a full run: a heavy run on a branch
+that already fails a guard only repeats the failure in twenty minutes.
+
+**Parallel branches that add migrations.** When two branches each add a migration, the second
+waits for the first to merge, then is renumbered or regenerated on top of it, and the local check
+runs on that result. The migration-order test (keys rise with position, each snapshot points at
+the one before) belongs in step 0. See the `db-migrations` role.
+
 Run it once, on the final commit of the task, after the fix rounds are over. When several finished
 tasks go into one pull request, the check runs on the set's head, and that head is frozen when the
 check starts: a task that finishes while it runs joins the next set. Without the freeze, every

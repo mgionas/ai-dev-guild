@@ -23,6 +23,28 @@ They read the report's **Assumptions** after their own first pass.
 One combined reviewer is for docs-only changes. Code always gets the panel. If no second model or
 no human is available, go ahead with the panel you have and say so in the merge report.
 
+## What each role can deliver
+
+A role can hand back only what its `tools:` line allows. Read the line in the role's file before
+you ask for a file or a command.
+
+| Role | Tools | Hands back |
+| --- | --- | --- |
+| `domain-guardian` | Read, Grep, Glob | findings in its hand-back message; you save them |
+| `architect`, `security-reviewer` | Read, Grep, Glob, Bash | findings in its hand-back message; it can run commands |
+| `design-checker` | Read, Grep, Glob, Write | its report file; it cannot run anything |
+| `qa-tester`, `docs-keeper`, `builder`, `fixer`, `db-migrations` | Read, Grep, Glob, Edit, Write, Bash | a report file and changes |
+| `designer`, `copywriter` | Read, Grep, Glob, Edit, Write | a file; it cannot run anything |
+| `ux-researcher` | Read, Grep, Glob, Edit, Write, WebSearch, WebFetch | a file; it cannot run anything |
+| `stack-advisor` | Read, Grep, Glob, Write, WebSearch, WebFetch | its advice file; it cannot run anything |
+| `status-keeper` | Read, Grep, Glob, Bash, Edit, Write | a report file and corrections to the roadmap; it can run commands |
+| `token-optimizer` | Read, Grep, Glob, Bash, Write | its report file; it can run commands |
+| board roles | Read, Grep, Glob, WebSearch, WebFetch | its case in its hand-back message |
+
+A role without Write returns its findings in the hand-back, and the controller saves them to the
+findings file. A role without Bash is never asked to run anything: no tests, no scripts, no
+`git`. If the project's copy of a role changes its `tools:`, its row changes with it.
+
 ## Rules for the panel
 
 - Findings use one scale: **critical, high, medium, low**. Older words map to it: blocker is

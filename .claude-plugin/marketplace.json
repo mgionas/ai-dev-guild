@@ -20,7 +20,7 @@
     {
       "name": "ai-dev-guild-guards",
       "source": "./guards",
-      "description": "Optional guard hooks: refuse edits to protected files, pattern kills, skipped git hooks, reading or sending secret files, and Node processes left running when an agent stops; ask before a kill.",
+      "description": "Optional guard hooks: refuse edits to protected files, pattern kills, skipped git hooks, `git add -N`, reading or sending secret files, and Node processes left running when an agent stops; ask before a kill or a sweeping `git add`.",
       "category": "development",
       "tags": [
         "hooks",

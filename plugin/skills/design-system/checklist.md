@@ -35,6 +35,10 @@ the project's `rules.md` is minor. "Ready" only with zero blocking findings.
 - **Consistency:** does it match the agreed look and its sibling frames?
 - **Proposals:** is every feature that is not built or decided marked **Proposal**?
 - **File:** are frames named `<Screen>, <state>` and on the right page?
+- **Canvas layout:** is there a row for each screen width, with the same space between all
+  neighbours? Does each frame's name sit above it, and its description just below, in a wrapping
+  box the frame's width? Is every note under the heading it explains, and every label in full? Are
+  frame, name and description grouped, and the layer list in canvas order?
 
 ## A built screen
 

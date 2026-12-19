@@ -94,6 +94,11 @@ fold away.
 
 - Pages named by area and part; frames named `<Screen>, <state>`.
 - Frames laid out in rows by flow, each row labelled.
+- **Canvas layout:** lay the canvas out so a reader can scan it. Give each screen width its own
+  row, and keep the space between neighbours the same everywhere. Put a frame's name above it and
+  its description just below the name; make that text box wrap and match the frame's width. Put a
+  note beneath the heading it explains. Never shorten a label. Group a frame with its name and
+  description, and keep the layer list in the same order as the canvas.
 - Components on their own page, colours on another.
 - Several designers may share one file: each touches only their pages.
 

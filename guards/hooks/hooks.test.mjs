@@ -987,7 +987,7 @@ test('bash-guard lets everyday commands with $\'…\', redirects and substitutio
     "tr $'\\n' ' '",
     "read -d $'\\0' x",
     'git commit -m "fix: handle pgrep and kill words"',
-    'git commit -am "update docs"',
+    'git commit -m "update docs"',
     'ls -la > out.txt 2>&1',
     'make 2>&1 | tee build.log',
     'npm test &> test.log',
@@ -1188,6 +1188,178 @@ test('bash-guard asks when git commit or push runs with pre-commit SKIP set', ()
   expectBash(dir, 'block', ['SKIP=eslint git commit --no-verify -m x']);
 });
 
+test('bash-guard refuses git add -N and asks before a sweeping add or commit', () => {
+  const dir = project();
+  expectBash(dir, 'block', [
+    'git add -N .',
+    'git add -N src',
+    'git add --intent-to-add .',
+    'git add --intent-to-add=true src',
+    'git add --inten .',
+    'git add -AN',
+    'git add -NA',
+    'git add -vN src',
+    'git add -fN x',
+    'git add -N -- x',
+    'git add -nN .',
+    'git stage -N .',
+    'git -C app add -N .',
+    'git --work-tree . add -N .',
+    'cd app && git add -N .',
+    "bash -c 'git add -N .'",
+    'GIT_DIR=x git add -N .',
+    'sudo git add -N .',
+    'git add -N . | cat',
+    'echo $(git add -N .)',
+    '(git add -N .)',
+    'git add -N .; echo done',
+    'eval "git add -N ."',
+    "bash <<'EOF'\ngit add -N .\nEOF",
+  ]);
+  expectBash(dir, 'ask', [
+    'git add .',
+    'git add -- .',
+    'git add -v .',
+    'git add -A',
+    'git add --all',
+    'git add --al',
+    'git add --a',
+    'git add --no-ignore-removal',
+    'git add -Av',
+    'git add -A .',
+    'git add -A -- .',
+    // Every other spelling of the whole tree is a sweep too.
+    'git add ./',
+    'git add ./.',
+    'git add *',
+    "git add '.'",
+    'git add \\.',
+    'git add :/',
+    'git add :',
+    'git add ":(top)"',
+    'git add ..',
+    'git add src/..',
+    'git add -A ..',
+    'git stage .',
+    'git stage -A',
+    // A redirect is not a path: `-A` with one still has none.
+    'git add -A 2>&1',
+    'git add -A 2>/dev/null',
+    'git add -A > /dev/null',
+    'git add -A 2>&1 | tail -5',
+    'git add --all >/dev/null 2>&1 && git commit -m x',
+    'git add -A &> log.txt',
+    'git stage -A 2>&1',
+    'git add . 2>&1',
+    'git commit -a -m x 2>&1',
+    'git add ../..',
+    'git add ../',
+    'git -C app add .',
+    'git --git-dir .git add -A',
+    'git --git-dir=.git add -A',
+    'git --config-env a=B add -A',
+    'git -c user.name=x add .',
+    'GIT_DIR=x git add -A',
+    'env FOO=1 git add .',
+    'sudo git add .',
+    'git add . ; echo done',
+    'git add . | cat',
+    '(git add .)',
+    'echo $(git add .)',
+    'eval "git add ."',
+    "bash <<'EOF'\ngit add .\nEOF",
+    'git commit -a -m x',
+    'git commit -am x',
+    'git commit -am "x"',
+    'git commit -am "fix: stop skipping --no-verify"',
+    'git commit -qam x',
+    'git commit --all -m x',
+    'git commit --al -m x',
+    'git commit -m x -a',
+    'git commit -m x --all',
+    'git commit -uall -a -m x',
+    'git commit --mess x -a',
+    'git commit --message x --all',
+    'git -c user.name=x commit -am y',
+    'git add . && git commit -m x',
+    "bash -c 'git add -A'",
+    'git add -A $(git diff --name-only)',
+    'git add -A $()',
+  ]);
+  expectBash(dir, 'allow', [
+    'git add src/app.ts',
+    'git add src 2>&1',
+    'git add -A src 2>&1',
+    'git commit -m x 2>&1',
+    // A path from a command substitution is a list the hook cannot see, not the whole tree.
+    'git add $(git diff --name-only)',
+    'git add `git diff --name-only`',
+    // `..` names a file below the parent folder.
+    'git add ../shared/x.ts',
+    'git add ../../shared',
+    'git add ./src',
+    'git add src/.',
+    'git add src .gitignore',
+    'git add -n .nothing',
+    'git add -u',
+    'git add -u src',
+    'git add -p',
+    'git add -n src',
+    // A dry run stages nothing, whatever it names.
+    'git add -n .',
+    'git add -An',
+    'git add -nA',
+    'git add --dry-run -A',
+    'git add --dry-run .',
+    // `-A` with a path stages that path only.
+    'git add -A src',
+    'git add --all docs/',
+    'git add -A -- src',
+    'git add -A src docs',
+    // A file named like an option, after `--`.
+    'git add -- -A',
+    'git add -- -N',
+    'git commit -m x',
+    'git commit -m "-a"',
+    'git commit -m -a',
+    'git commit -ma',
+    'git commit --message=-a',
+    'git commit --mess -a',
+    'git commit --message -a',
+    'git commit -F -a',
+    'git commit -uall -m x',
+    'git commit -Sabc -m x',
+    'git commit --author "a <a@b>" -m x',
+    'git commit --fixup -a',
+    'git commit --trailer -a -m x',
+    'git commit --amend',
+    'git commit --amend --no-edit',
+    'git commit --allow-empty -m x',
+    'git commit -m x -- src/app.ts',
+    // Only tracked files: deliberately not asked about (guards/README.md, "What the guards cannot see").
+    'git commit -m x .',
+    'git status .',
+    'git log --all',
+    'git branch -a',
+    'git remote add origin .',
+    'git worktree add . x',
+    'git notes add -A',
+    'echo git add .',
+    'git commit -m "git add ."',
+    'git commit -m "git add -N ."',
+  ]);
+  // A refusal wins over the question.
+  expectBash(dir, 'block', ['git add -A -N', 'git add -N . && git commit -a -m x']);
+});
+
+test('bash-guard fails closed on a git add it cannot read, and the refusal says how to see a new file', () => {
+  const dir = project();
+  expectBash(dir, 'block', ['git add "x', "git add -N '.", 'git add -A "']);
+  const result = run('bash-guard.mjs', { command: 'git add -N .' }, dir);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /git diff --no-index \/dev\/null/);
+});
+
 test('bash-guard refuses an interpreter one-liner that names a secret file', () => {
   const dir = project();
   expectBash(dir, 'block', [
@@ -1294,7 +1466,7 @@ test('bash-guard lets the everyday commands near these rules through', () => {
   const dir = project();
   expectBash(dir, 'allow', [
     'git commit -m x',
-    'git commit -am "fix: stop skipping --no-verify"',
+    'git commit -m "fix: stop skipping --no-verify"',
     'git push origin feature',
     'git config user.name x',
     'cat .husky/pre-commit',

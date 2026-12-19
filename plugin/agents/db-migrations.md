@@ -64,6 +64,11 @@ Rules:
   A contract migration passes only with a marker line, `-- completes: <earlier-migration-file>`,
   and the check confirms that file exists and comes earlier in the migration order. Show it
   refusing an example before you trust it.
+- Two branches that each add a migration collide on the migration order. The second waits for
+  the first to merge, then its migration is renumbered or regenerated on top of it, never merged
+  as it stands. Add a test that the order keys of the migrations rise with their position, and
+  that each snapshot points at the one before it (Drizzle's journal `when` and `prevId` are one
+  example). A branch that breaks either fails before it merges, not on someone else's machine.
 - If the project isolates accounts in the database (row-level security or similar), every new
   table gets the policy, and an integration test proves one account cannot see another's rows.
   Test it with the role the application really connects as, not the table owner.

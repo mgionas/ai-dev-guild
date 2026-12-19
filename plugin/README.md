@@ -15,7 +15,7 @@ questions go to you in one batch, each with a recommended answer.
   ux-researcher, docs-keeper), a board of eight advisors for decisions with real trade-offs, a stack
   advisor for new projects, a token optimizer, and a status keeper that checks the roadmap
   against git.
-- **23 skills**, run as `/ai-dev-guild:<name>`: `setup`, `run-task`, `write-brief`, `review-panel`,
+- **24 skills**, run as `/ai-dev-guild:<name>`: `setup`, `run-task`, `maxfleet`, `write-brief`, `review-panel`,
   `fix-round`, `decision-batch`, `board`, `stack-advice`, `roadmap`, `project-map`, `token-review`,
   `design-loop`, `design-system`, `design-review`, `research-review`, `empathy-map`, `local-ci`,
   `local-environment`, `system-map`, `progress-boards`, `analysis-page`, `flow-stats`,
